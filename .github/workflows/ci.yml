@@ -40,6 +40,27 @@ jobs:
       - name: Lint, typecheck, test and build
         run: pnpm check
 
+  database:
+    name: Database migrations and access-rule tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Starts Postgres + Auth in Docker and applies every migration and the seed.
+      - name: Start local Supabase
+        run: pnpm db:start
+
+      # pgTAP tests in supabase/tests: row-level security, triggers, functions.
+      - name: Run database tests
+        run: pnpm db:test
+
   commit-messages:
     name: Commit messages follow Conventional Commits
     if: github.event_name == 'pull_request'

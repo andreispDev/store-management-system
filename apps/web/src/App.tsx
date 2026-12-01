@@ -1,17 +1,15 @@
-import { formatMoney } from '@sms/shared';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 
-/**
- * Placeholder home page for the Admin Web.
- *
- * Proves the app can import shared business logic from `@sms/shared`.
- * Replaced by the real layout and routes in epic E2 (sign-in) and E11 (dashboard).
- */
+import { routes } from './app/routes';
+import { AuthProvider } from './features/auth/AuthProvider';
+
+const router = createBrowserRouter(routes);
+
+/** Root of the Admin Web: sign-in state around the router. */
 export function App() {
   return (
-    <main>
-      <h1>Store Management System</h1>
-      <p>Admin Web is set up. Sign-in and the dashboard come next.</p>
-      <p>Shared maths check: {formatMoney(44_000, { currency: 'PHP', locale: 'en-PH' })}</p>
-    </main>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   );
 }
