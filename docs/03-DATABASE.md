@@ -65,68 +65,74 @@ erDiagram
 ### 3.1 Organization and access
 
 **`business_settings`** (one row)
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| name, legal_name, tax_id | text | Shown on receipts |
-| currency_code | char(3) | e.g. `PHP`, `USD` |
-| currency_minor_units | smallint | 2 for most currencies |
-| timezone | text | e.g. `Asia/Manila` |
-| prices_include_tax | boolean | Tax-inclusive or exclusive pricing |
-| logo_path | text | Supabase Storage path |
-| receipt_header, receipt_footer | text | |
-| max_discount_pct_without_approval | numeric(5,2) | Default 10 |
-| pos_auto_lock_seconds | int | Default 120 |
-| updated_at | timestamptz | |
+
+| Column                            | Type         | Notes                              |
+| --------------------------------- | ------------ | ---------------------------------- |
+| id                                | uuid PK      |                                    |
+| name, legal_name, tax_id          | text         | Shown on receipts                  |
+| currency_code                     | char(3)      | e.g. `PHP`, `USD`                  |
+| currency_minor_units              | smallint     | 2 for most currencies              |
+| timezone                          | text         | e.g. `Asia/Manila`                 |
+| prices_include_tax                | boolean      | Tax-inclusive or exclusive pricing |
+| logo_path                         | text         | Supabase Storage path              |
+| receipt_header, receipt_footer    | text         |                                    |
+| max_discount_pct_without_approval | numeric(5,2) | Default 10                         |
+| pos_auto_lock_seconds             | int          | Default 120                        |
+| updated_at                        | timestamptz  |                                    |
 
 **`branches`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| code | text unique | `B01`, used in receipt numbers |
-| name, address, phone | text | |
-| is_active | boolean | |
+
+| Column               | Type        | Notes                          |
+| -------------------- | ----------- | ------------------------------ |
+| id                   | uuid PK     |                                |
+| code                 | text unique | `B01`, used in receipt numbers |
+| name, address, phone | text        |                                |
+| is_active            | boolean     |                                |
 
 **`staff_members`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| full_name | text | |
-| email | citext unique, nullable | Required for Google sign-in roles; cashiers may have none |
-| auth_user_id | uuid unique, nullable → `auth.users` | Linked on first Google sign-in |
-| is_owner | boolean | Business-wide super admin |
-| is_active | boolean | Deactivated staff lose access at once |
-| invited_by | uuid → staff_members | |
+
+| Column       | Type                                 | Notes                                                     |
+| ------------ | ------------------------------------ | --------------------------------------------------------- |
+| id           | uuid PK                              |                                                           |
+| full_name    | text                                 |                                                           |
+| email        | citext unique, nullable              | Required for Google sign-in roles; cashiers may have none |
+| auth_user_id | uuid unique, nullable → `auth.users` | Linked on first Google sign-in                            |
+| is_owner     | boolean                              | Business-wide super admin                                 |
+| is_active    | boolean                              | Deactivated staff lose access at once                     |
+| invited_by   | uuid → staff_members                 |                                                           |
 
 **`staff_branch_roles`**: who does what, where
-| Column | Type | Notes |
-|---|---|---|
-| staff_id | uuid → staff_members | PK part |
-| branch_id | uuid → branches | PK part |
-| role | enum `staff_role` (`manager`, `inventory_clerk`, `cashier`) | |
+
+| Column    | Type                                                        | Notes   |
+| --------- | ----------------------------------------------------------- | ------- |
+| staff_id  | uuid → staff_members                                        | PK part |
+| branch_id | uuid → branches                                             | PK part |
+| role      | enum `staff_role` (`manager`, `inventory_clerk`, `cashier`) |         |
 
 **`staff_pins`**
-| Column | Type | Notes |
-|---|---|---|
-| staff_id | uuid PK → staff_members | |
-| pin_hash | text | PBKDF2-SHA256 |
-| pin_salt | text | |
-| iterations | int | Stored so we can raise it later |
-| updated_at | timestamptz | |
+
+| Column     | Type                    | Notes                           |
+| ---------- | ----------------------- | ------------------------------- |
+| staff_id   | uuid PK → staff_members |                                 |
+| pin_hash   | text                    | PBKDF2-SHA256                   |
+| pin_salt   | text                    |                                 |
+| iterations | int                     | Stored so we can raise it later |
+| updated_at | timestamptz             |                                 |
 
 **`devices`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| branch_id | uuid → branches | |
-| code | text | `T01`, unique per branch, used in receipt numbers |
-| name | text | "Front counter tablet" |
-| auth_user_id | uuid unique → `auth.users` | The device's own machine login |
-| registered_by | uuid → staff_members | |
-| last_synced_at | timestamptz | Updated on every upload |
-| pending_upload_count | int | Reported by the device |
-| app_version | text | |
-| is_active | boolean | `false` = blocked and wiped on next connect |
+
+| Column               | Type                       | Notes                                             |
+| -------------------- | -------------------------- | ------------------------------------------------- |
+| id                   | uuid PK                    |                                                   |
+| branch_id            | uuid → branches            |                                                   |
+| code                 | text                       | `T01`, unique per branch, used in receipt numbers |
+| name                 | text                       | "Front counter tablet"                            |
+| auth_user_id         | uuid unique → `auth.users` | The device's own machine login                    |
+| registered_by        | uuid → staff_members       |                                                   |
+| last_synced_at       | timestamptz                | Updated on every upload                           |
+| pending_upload_count | int                        | Reported by the device                            |
+| app_version          | text                       |                                                   |
+| is_active            | boolean                    | `false` = blocked and wiped on next connect       |
 
 ### 3.2 Catalog
 
@@ -135,21 +141,22 @@ erDiagram
 **`tax_rates`**: `id`, `name`, `rate_pct numeric(6,3)`, `is_default`, `is_active`
 
 **`products`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| sku | text unique | Typed by cashiers (no scanner) |
-| name | text | |
-| category_id | uuid → categories | |
-| tax_rate_id | uuid → tax_rates | |
-| unit | enum `unit` (`piece`, `kg`, `g`, `l`, `ml`, `box`) | |
-| price_minor | bigint | Default selling price |
-| cost_minor | bigint | For margin reports |
-| image_path | text | Storage path, WebP ≤ 200 KB |
-| is_favorite | boolean | Shown in POS quick keys |
-| track_stock | boolean | `false` for services |
-| is_active | boolean | |
-| search_text | text (generated) | Lower-case name + SKU, for fast local search |
+
+| Column      | Type                                               | Notes                                        |
+| ----------- | -------------------------------------------------- | -------------------------------------------- |
+| id          | uuid PK                                            |                                              |
+| sku         | text unique                                        | Typed by cashiers (no scanner)               |
+| name        | text                                               |                                              |
+| category_id | uuid → categories                                  |                                              |
+| tax_rate_id | uuid → tax_rates                                   |                                              |
+| unit        | enum `unit` (`piece`, `kg`, `g`, `l`, `ml`, `box`) |                                              |
+| price_minor | bigint                                             | Default selling price                        |
+| cost_minor  | bigint                                             | For margin reports                           |
+| image_path  | text                                               | Storage path, WebP ≤ 200 KB                  |
+| is_favorite | boolean                                            | Shown in POS quick keys                      |
+| track_stock | boolean                                            | `false` for services                         |
+| is_active   | boolean                                            |                                              |
+| search_text | text (generated)                                   | Lower-case name + SKU, for fast local search |
 
 **`branch_product_prices`**: optional overrides: `branch_id`, `product_id`, `price_minor`
 
@@ -158,24 +165,26 @@ erDiagram
 ### 3.3 Inventory
 
 **`branch_inventory`**: **only changed by triggers**
-| Column | Type | Notes |
-|---|---|---|
-| branch_id, product_id | uuid PK | |
-| quantity_on_hand | numeric(12,3) | Can go negative (offline oversell) |
-| reorder_level | numeric(12,3) | Low-stock threshold |
-| updated_at | timestamptz | |
+
+| Column                | Type          | Notes                              |
+| --------------------- | ------------- | ---------------------------------- |
+| branch_id, product_id | uuid PK       |                                    |
+| quantity_on_hand      | numeric(12,3) | Can go negative (offline oversell) |
+| reorder_level         | numeric(12,3) | Low-stock threshold                |
+| updated_at            | timestamptz   |                                    |
 
 **`stock_movements`**: the ledger; insert-only
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| branch_id, product_id | uuid | |
-| quantity_delta | numeric(12,3) | `-2` for a sale of 2 |
-| reason | enum `stock_reason` | `sale`, `refund`, `adjustment`, `count_correction`, `transfer_out`, `transfer_in`, `purchase_receipt`, `damaged`, `opening_balance` |
-| reference_type, reference_id | text, uuid | e.g. `sale` / sale id |
-| note | text | Required for manual adjustments |
-| staff_id, device_id | uuid | Who and where |
-| created_at | timestamptz | |
+
+| Column                       | Type                | Notes                                                                                                                               |
+| ---------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| id                           | uuid PK             |                                                                                                                                     |
+| branch_id, product_id        | uuid                |                                                                                                                                     |
+| quantity_delta               | numeric(12,3)       | `-2` for a sale of 2                                                                                                                |
+| reason                       | enum `stock_reason` | `sale`, `refund`, `adjustment`, `count_correction`, `transfer_out`, `transfer_in`, `purchase_receipt`, `damaged`, `opening_balance` |
+| reference_type, reference_id | text, uuid          | e.g. `sale` / sale id                                                                                                               |
+| note                         | text                | Required for manual adjustments                                                                                                     |
+| staff_id, device_id          | uuid                | Who and where                                                                                                                       |
+| created_at                   | timestamptz         |                                                                                                                                     |
 
 **`stock_counts`** / **`stock_count_items`**: counted vs expected quantity; on approval, inserts `count_correction` movements.
 
@@ -192,52 +201,55 @@ erDiagram
 ### 3.5 Shifts and cash
 
 **`shifts`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| branch_id, device_id | uuid | |
-| opened_by, closed_by | uuid → staff_members | |
-| opened_at, closed_at | timestamptz | |
-| opening_float_minor | bigint | Starting cash |
-| expected_cash_minor | bigint | Calculated on close |
-| counted_cash_minor | bigint | Entered by cashier |
-| variance_minor | bigint (generated) | counted − expected |
-| status | enum (`open`, `closed`) | |
-| is_recent | boolean | `true` while open and for 30 days after closing; controls device sync |
+
+| Column               | Type                    | Notes                                                                 |
+| -------------------- | ----------------------- | --------------------------------------------------------------------- |
+| id                   | uuid PK                 |                                                                       |
+| branch_id, device_id | uuid                    |                                                                       |
+| opened_by, closed_by | uuid → staff_members    |                                                                       |
+| opened_at, closed_at | timestamptz             |                                                                       |
+| opening_float_minor  | bigint                  | Starting cash                                                         |
+| expected_cash_minor  | bigint                  | Calculated on close                                                   |
+| counted_cash_minor   | bigint                  | Entered by cashier                                                    |
+| variance_minor       | bigint (generated)      | counted − expected                                                    |
+| status               | enum (`open`, `closed`) |                                                                       |
+| is_recent            | boolean                 | `true` while open and for 30 days after closing; controls device sync |
 
 **`cash_movements`**: `shift_id`, `type` (`pay_in`, `pay_out`), `amount_minor`, `reason`, `staff_id`, `created_at`
 
 ### 3.6 Sales
 
 **`sales`**: insert-only
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | Created on device |
-| receipt_number | text unique | `B01-T02-000123` |
-| branch_id, device_id, shift_id | uuid | |
-| cashier_id | uuid → staff_members | From PIN unlock |
-| approved_by | uuid, nullable | Manager PIN override |
-| customer_id | uuid, nullable | |
-| subtotal_minor, discount_minor, tax_minor, total_minor | bigint | |
-| status | enum (`completed`, `partially_refunded`, `refunded`, `voided`) | Only changed by refund and void RPCs |
-| needs_review | boolean | Server validation flag |
-| review_reason | text | e.g. "price differs from catalog" |
-| is_recent | boolean | `true` for 30 days; controls device sync |
-| created_at | timestamptz | **Device time** of sale |
-| received_at | timestamptz | Server time of upload |
+
+| Column                                                 | Type                                                           | Notes                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------- | ---------------------------------------- |
+| id                                                     | uuid PK                                                        | Created on device                        |
+| receipt_number                                         | text unique                                                    | `B01-T02-000123`                         |
+| branch_id, device_id, shift_id                         | uuid                                                           |                                          |
+| cashier_id                                             | uuid → staff_members                                           | From PIN unlock                          |
+| approved_by                                            | uuid, nullable                                                 | Manager PIN override                     |
+| customer_id                                            | uuid, nullable                                                 |                                          |
+| subtotal_minor, discount_minor, tax_minor, total_minor | bigint                                                         |                                          |
+| status                                                 | enum (`completed`, `partially_refunded`, `refunded`, `voided`) | Only changed by refund and void RPCs     |
+| needs_review                                           | boolean                                                        | Server validation flag                   |
+| review_reason                                          | text                                                           | e.g. "price differs from catalog"        |
+| is_recent                                              | boolean                                                        | `true` for 30 days; controls device sync |
+| created_at                                             | timestamptz                                                    | **Device time** of sale                  |
+| received_at                                            | timestamptz                                                    | Server time of upload                    |
 
 **`sale_items`**
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| sale_id | uuid → sales | |
-| branch_id | uuid | Denormalized for sync rules |
-| product_id | uuid | |
-| product_name, sku | text | **Snapshot** at time of sale |
-| quantity | numeric(12,3) | |
-| unit_price_minor, discount_minor, tax_minor, line_total_minor | bigint | |
-| unit_cost_minor | bigint | Snapshot, for margin |
-| is_recent | boolean | Copied from the sale; controls device sync |
+
+| Column                                                        | Type          | Notes                                      |
+| ------------------------------------------------------------- | ------------- | ------------------------------------------ |
+| id                                                            | uuid PK       |                                            |
+| sale_id                                                       | uuid → sales  |                                            |
+| branch_id                                                     | uuid          | Denormalized for sync rules                |
+| product_id                                                    | uuid          |                                            |
+| product_name, sku                                             | text          | **Snapshot** at time of sale               |
+| quantity                                                      | numeric(12,3) |                                            |
+| unit_price_minor, discount_minor, tax_minor, line_total_minor | bigint        |                                            |
+| unit_cost_minor                                               | bigint        | Snapshot, for margin                       |
+| is_recent                                                     | boolean       | Copied from the sale; controls device sync |
 
 **`sale_payments`**: `id`, `sale_id`, `branch_id`, `is_recent`, `method` (enum `cash`, `card_external`, `e_wallet`, `other`), `amount_minor`, `tendered_minor`, `change_minor`, `reference` (e.g. card slip number)
 
@@ -248,23 +260,25 @@ erDiagram
 ### 3.7 Analytics and audit
 
 **`daily_sales_summary`**: maintained by trigger, so dashboards read few rows (fast, cheap)
-| Column | Type |
-|---|---|
-| branch_id, sale_date, | PK |
-| gross_minor, discount_minor, tax_minor, net_minor, refunds_minor | bigint |
-| transaction_count, items_sold | int / numeric |
-| cost_minor | bigint |
+
+| Column                                                           | Type          |
+| ---------------------------------------------------------------- | ------------- |
+| branch_id, sale_date,                                            | PK            |
+| gross_minor, discount_minor, tax_minor, net_minor, refunds_minor | bigint        |
+| transaction_count, items_sold                                    | int / numeric |
+| cost_minor                                                       | bigint        |
 
 **`audit_log`**: insert-only, no update or delete for anyone
-| Column | Type | Notes |
-|---|---|---|
-| id | bigint identity | |
-| actor_staff_id, device_id | uuid | |
-| branch_id | uuid | |
-| action | text | e.g. `product.price_changed`, `sale.refunded`, `device.deactivated`, `pin.lockout` |
-| entity_type, entity_id | text, uuid | |
-| before, after | jsonb | Changed fields only |
-| created_at | timestamptz | |
+
+| Column                    | Type            | Notes                                                                              |
+| ------------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| id                        | bigint identity |                                                                                    |
+| actor_staff_id, device_id | uuid            |                                                                                    |
+| branch_id                 | uuid            |                                                                                    |
+| action                    | text            | e.g. `product.price_changed`, `sale.refunded`, `device.deactivated`, `pin.lockout` |
+| entity_type, entity_id    | text, uuid      |                                                                                    |
+| before, after             | jsonb           | Changed fields only                                                                |
+| created_at                | timestamptz     |                                                                                    |
 
 **`system_alerts`**: `type` (`low_stock`, `cash_variance`, `device_stale`, `db_size`), `branch_id`, `payload jsonb`, `resolved_at`
 

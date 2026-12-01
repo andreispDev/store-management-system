@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Intl.NumberFormat is used for money formatting.
+    "lib": ["ES2022"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}

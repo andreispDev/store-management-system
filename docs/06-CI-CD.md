@@ -32,14 +32,14 @@ flowchart LR
 
 ## 2. Workflows
 
-| File | Trigger | What it does | Free-tier note |
-|---|---|---|---|
-| `ci.yml` | Every PR and push to `main` | Install (cached) → lint → typecheck → unit tests → build web → start local Supabase → run migrations → pgTAP RLS tests | ~6–8 min per run |
-| `security.yml` | Every PR + weekly | Gitleaks (secrets), `pnpm audit`, OSV-Scanner, Semgrep CE (static analysis), **CodeQL** (JavaScript/TypeScript) | Repo is public, so CodeQL is free |
-| `db-migrate.yml` | Push to `main` (staging); manual run (production) | `supabase db push` against the target project | Required reviewers on environments are free only for public repos; on private, production runs via manual trigger |
-| `mobile-release.yml` | Tag `mobile-v*` or manual | EAS build for Android (APK/AAB) and iOS (TestFlight) | EAS free build quota is limited; fall back to `eas build --local` |
-| `backup.yml` | Nightly 01:00 UTC + manual | Dump roles, schema and data → encrypt → upload as private artifact (14-day retention) | Uses ~1 min/night |
-| `keepalive.yml` | Every 3 days | One tiny read request to production so Supabase never pauses | Scheduled workflows stop after 60 days of no repo activity on public repos |
+| File                 | Trigger                                           | What it does                                                                                                           | Free-tier note                                                                                                    |
+| -------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`             | Every PR and push to `main`                       | Install (cached) → lint → typecheck → unit tests → build web → start local Supabase → run migrations → pgTAP RLS tests | ~6–8 min per run                                                                                                  |
+| `security.yml`       | Every PR + weekly                                 | Gitleaks (secrets), `pnpm audit`, OSV-Scanner, Semgrep CE (static analysis), **CodeQL** (JavaScript/TypeScript)        | Repo is public, so CodeQL is free                                                                                 |
+| `db-migrate.yml`     | Push to `main` (staging); manual run (production) | `supabase db push` against the target project                                                                          | Required reviewers on environments are free only for public repos; on private, production runs via manual trigger |
+| `mobile-release.yml` | Tag `mobile-v*` or manual                         | EAS build for Android (APK/AAB) and iOS (TestFlight)                                                                   | EAS free build quota is limited; fall back to `eas build --local`                                                 |
+| `backup.yml`         | Nightly 01:00 UTC + manual                        | Dump roles, schema and data → encrypt → upload as private artifact (14-day retention)                                  | Uses ~1 min/night                                                                                                 |
+| `keepalive.yml`      | Every 3 days                                      | One tiny read request to production so Supabase never pauses                                                           | Scheduled workflows stop after 60 days of no repo activity on public repos                                        |
 
 **Web deploys** use **Netlify's GitHub integration** (preview per PR, production on `main`). This uses no GitHub Actions minutes.
 
@@ -58,7 +58,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true   # Save minutes: stop old runs when new commits arrive
+  cancel-in-progress: true # Save minutes: stop old runs when new commits arrive
 
 jobs:
   checks:
@@ -81,9 +81,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-      - run: supabase start          # Local Postgres in Docker
-      - run: supabase db reset       # Apply all migrations + seed
-      - run: supabase test db        # pgTAP tests in supabase/tests
+      - run: supabase start # Local Postgres in Docker
+      - run: supabase db reset # Apply all migrations + seed
+      - run: supabase test db # pgTAP tests in supabase/tests
 ```
 
 ## 4. `backup.yml` (draft)
@@ -95,7 +95,7 @@ name: Nightly backup
 
 on:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
 jobs:
@@ -130,29 +130,29 @@ jobs:
 
 ## 5. Security scanning: free options vs `claude-code-security-review`
 
-| Tool | Cost | Runs in |
-|---|---|---|
-| Gitleaks CLI | Free | `security.yml` |
-| `pnpm audit` | Free | `security.yml` |
-| OSV-Scanner | Free | `security.yml` |
-| Semgrep Community Edition | Free | `security.yml` |
-| Dependabot alerts + version updates | Free | GitHub settings |
-| CodeQL | Free for **public** repos only | `security.yml` (if public) |
+| Tool                                            | Cost                                            | Runs in                                                |
+| ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |
+| Gitleaks CLI                                    | Free                                            | `security.yml`                                         |
+| `pnpm audit`                                    | Free                                            | `security.yml`                                         |
+| OSV-Scanner                                     | Free                                            | `security.yml`                                         |
+| Semgrep Community Edition                       | Free                                            | `security.yml`                                         |
+| Dependabot alerts + version updates             | Free                                            | GitHub settings                                        |
+| CodeQL                                          | Free for **public** repos only                  | `security.yml` (if public)                             |
 | `anthropics/claude-code-security-review` Action | **Needs an Anthropic API key (billed per use)** | Not enabled; can be added later if you accept the cost |
-| `/security-review` in Claude Code | Included in your Claude plan | Run manually before each release (epic E16-7) |
+| `/security-review` in Claude Code               | Included in your Claude plan                    | Run manually before each release (epic E16-7)          |
 
 ---
 
 ## 6. Secrets (GitHub → Settings → Secrets)
 
-| Secret | Used by |
-|---|---|
-| `STAGING_DB_URL`, `PROD_DB_URL` | db-migrate, backup |
-| `SUPABASE_ACCESS_TOKEN` | db-migrate |
-| `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY` | keepalive |
-| `BACKUP_PASSPHRASE` | backup (also stored offline by the Owner) |
-| `EXPO_TOKEN` | mobile-release |
-| `SENTRY_AUTH_TOKEN` | source-map upload |
+| Secret                                               | Used by                                   |
+| ---------------------------------------------------- | ----------------------------------------- |
+| `STAGING_DB_URL`, `PROD_DB_URL`                      | db-migrate, backup                        |
+| `SUPABASE_ACCESS_TOKEN`                              | db-migrate                                |
+| `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY` | keepalive                                 |
+| `BACKUP_PASSPHRASE`                                  | backup (also stored offline by the Owner) |
+| `EXPO_TOKEN`                                         | mobile-release                            |
+| `SENTRY_AUTH_TOKEN`                                  | source-map upload                         |
 
 The Supabase **secret key** goes only in **Netlify environment variables** (for Node functions), never in GitHub workflow logs or the apps.
 
@@ -162,11 +162,13 @@ The Supabase **secret key** goes only in **Netlify environment variables** (for 
 
 ```markdown
 ## What and why
+
 Closes #
 
 ## How to test
 
 ## Checklist
+
 - [ ] Follows docs/07-CODING-STANDARDS.md
 - [ ] Tests added or updated
 - [ ] New tables have RLS + pgTAP tests

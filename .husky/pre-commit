@@ -1,0 +1,2 @@
+# Lint and format only the files staged for this commit.
+pnpm exec lint-staged

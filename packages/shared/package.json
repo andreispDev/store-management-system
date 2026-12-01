@@ -1,0 +1,20 @@
+{
+  "name": "@sms/shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Business logic shared by the Admin Web and the POS app: money, tax, discounts, change, sale totals",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

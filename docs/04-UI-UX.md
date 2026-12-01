@@ -22,17 +22,17 @@ Shared by Tailwind (web) and NativeWind (mobile).
 
 ### Colors
 
-| Token | Light | Dark | Used for |
-|---|---|---|---|
-| `bg` | `#F7F8FA` | `#0F1115` | Page background |
-| `surface` | `#FFFFFF` | `#181B21` | Cards, panels |
-| `border` | `#E3E6EB` | `#2A2F38` | Dividers, inputs |
-| `text` | `#14171C` | `#F2F4F7` | Body text |
-| `text-muted` | `#5B6372` | `#A0A8B5` | Labels, hints |
-| `primary` | `#2563EB` | `#5B8DEF` | Main actions, links |
-| `success` | `#15803D` | `#3FB66B` | Paid, synced, in stock |
-| `warning` | `#B45309` | `#E3A33B` | Low stock, offline |
-| `danger` | `#B91C1C` | `#EF5B5B` | Refund, void, errors |
+| Token        | Light     | Dark      | Used for               |
+| ------------ | --------- | --------- | ---------------------- |
+| `bg`         | `#F7F8FA` | `#0F1115` | Page background        |
+| `surface`    | `#FFFFFF` | `#181B21` | Cards, panels          |
+| `border`     | `#E3E6EB` | `#2A2F38` | Dividers, inputs       |
+| `text`       | `#14171C` | `#F2F4F7` | Body text              |
+| `text-muted` | `#5B6372` | `#A0A8B5` | Labels, hints          |
+| `primary`    | `#2563EB` | `#5B8DEF` | Main actions, links    |
+| `success`    | `#15803D` | `#3FB66B` | Paid, synced, in stock |
+| `warning`    | `#B45309` | `#E3A33B` | Low stock, offline     |
+| `danger`     | `#B91C1C` | `#EF5B5B` | Refund, void, errors   |
 
 All text and background pairs must pass 4.5:1 contrast. The hex values are a starting point, so check every pair in both themes before locking them in.
 
@@ -56,36 +56,36 @@ All text and background pairs must pass 4.5:1 contrast. The hex values are a sta
 - **One wrapper** in `packages/icons`: `<Icon name="cart" />` maps app names to Solar names, so screens never hard-code icon IDs.
 - **Style:** `linear` by default; `bold` for the active nav item and selected states.
 
-| App name | Solar icon (confirm exact names on the Solar icon set page) |
-|---|---|
-| dashboard | `solar:widget-linear` |
-| pos / sale | `solar:cart-large-linear` |
-| products | `solar:box-linear` |
-| inventory | `solar:clipboard-list-linear` |
-| transfer | `solar:transfer-horizontal-linear` |
-| purchasing | `solar:delivery-linear` |
-| reports | `solar:chart-linear` |
-| customers | `solar:users-group-rounded-linear` |
-| staff | `solar:shield-user-linear` |
-| branches | `solar:shop-linear` |
-| devices | `solar:tablet-linear` |
-| receipt | `solar:bill-list-linear` |
-| print | `solar:printer-linear` |
-| cash | `solar:wad-of-money-linear` |
-| card | `solar:card-linear` |
-| e-wallet | `solar:wallet-linear` |
-| refund | `solar:undo-left-linear` |
-| search | `solar:magnifer-linear` |
-| favorite | `solar:star-linear` |
-| online / synced | `solar:cloud-check-linear` |
-| offline | `solar:cloud-cross-linear` |
-| syncing | `solar:refresh-linear` |
-| warning | `solar:danger-triangle-linear` |
-| lock | `solar:lock-keyhole-linear` |
-| alerts | `solar:bell-linear` |
-| audit log | `solar:history-linear` |
-| settings | `solar:settings-linear` |
-| sign out | `solar:logout-2-linear` |
+| App name        | Solar icon (confirm exact names on the Solar icon set page) |
+| --------------- | ----------------------------------------------------------- |
+| dashboard       | `solar:widget-linear`                                       |
+| pos / sale      | `solar:cart-large-linear`                                   |
+| products        | `solar:box-linear`                                          |
+| inventory       | `solar:clipboard-list-linear`                               |
+| transfer        | `solar:transfer-horizontal-linear`                          |
+| purchasing      | `solar:delivery-linear`                                     |
+| reports         | `solar:chart-linear`                                        |
+| customers       | `solar:users-group-rounded-linear`                          |
+| staff           | `solar:shield-user-linear`                                  |
+| branches        | `solar:shop-linear`                                         |
+| devices         | `solar:tablet-linear`                                       |
+| receipt         | `solar:bill-list-linear`                                    |
+| print           | `solar:printer-linear`                                      |
+| cash            | `solar:wad-of-money-linear`                                 |
+| card            | `solar:card-linear`                                         |
+| e-wallet        | `solar:wallet-linear`                                       |
+| refund          | `solar:undo-left-linear`                                    |
+| search          | `solar:magnifer-linear`                                     |
+| favorite        | `solar:star-linear`                                         |
+| online / synced | `solar:cloud-check-linear`                                  |
+| offline         | `solar:cloud-cross-linear`                                  |
+| syncing         | `solar:refresh-linear`                                      |
+| warning         | `solar:danger-triangle-linear`                              |
+| lock            | `solar:lock-keyhole-linear`                                 |
+| alerts          | `solar:bell-linear`                                         |
+| audit log       | `solar:history-linear`                                      |
+| settings        | `solar:settings-linear`                                     |
+| sign out        | `solar:logout-2-linear`                                     |
 
 ---
 
@@ -119,21 +119,21 @@ All text and background pairs must pass 4.5:1 contrast. The hex values are a sta
 
 ### 4.2 Sitemap
 
-| Section | Pages |
-|---|---|
-| Sign in | Continue with Google · No access · Signed out |
-| Dashboard | KPIs, sales trend, top products, low stock, device status, open shifts |
-| Sales | List (filters: date, branch, cashier, payment, status, needs review) · Sale detail (items, payments, refunds, receipt preview) |
-| Products | List · Create/edit · Categories · Tax rates · CSV import/export · Price history |
-| Inventory | Stock levels · Movement ledger · Adjust stock · Stock counts · Transfers |
-| Purchasing | Suppliers · Purchase orders · Receive goods |
-| Customers | List · Detail with history |
-| Reports | Sales, Products, Categories, Cashiers, Payments, Hourly heatmap, Inventory valuation, Refunds & voids, Tax · each with CSV export |
-| Staff | List · Invite · Edit roles per branch · Set/reset PIN · Deactivate |
-| Branches | List · Create/edit |
-| Devices | List with sync health · Register instructions · Deactivate |
-| Audit log | Filterable, read-only |
-| Settings | Business profile · Receipt template (live preview) · Payment methods · Discount rules · POS behavior · Theme |
+| Section    | Pages                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Sign in    | Continue with Google · No access · Signed out                                                                                     |
+| Dashboard  | KPIs, sales trend, top products, low stock, device status, open shifts                                                            |
+| Sales      | List (filters: date, branch, cashier, payment, status, needs review) · Sale detail (items, payments, refunds, receipt preview)    |
+| Products   | List · Create/edit · Categories · Tax rates · CSV import/export · Price history                                                   |
+| Inventory  | Stock levels · Movement ledger · Adjust stock · Stock counts · Transfers                                                          |
+| Purchasing | Suppliers · Purchase orders · Receive goods                                                                                       |
+| Customers  | List · Detail with history                                                                                                        |
+| Reports    | Sales, Products, Categories, Cashiers, Payments, Hourly heatmap, Inventory valuation, Refunds & voids, Tax · each with CSV export |
+| Staff      | List · Invite · Edit roles per branch · Set/reset PIN · Deactivate                                                                |
+| Branches   | List · Create/edit                                                                                                                |
+| Devices    | List with sync health · Register instructions · Deactivate                                                                        |
+| Audit log  | Filterable, read-only                                                                                                             |
+| Settings   | Business profile · Receipt template (live preview) · Payment methods · Discount rules · POS behavior · Theme                      |
 
 ### 4.3 Dashboard wireframe
 
@@ -190,24 +190,24 @@ All text and background pairs must pass 4.5:1 contrast. The hex values are a sta
 
 ### 5.2 Screen list
 
-| # | Screen | Notes |
-|---|---|---|
-| 1 | Welcome / device setup | Only on a new or wiped device: "Manager: sign in with Google to set up this device" |
-| 2 | Choose branch & name device | Manager picks branch, enters device name |
-| 3 | **PIN lock** | Grid of cashier names (from branch staff) → 4–6 digit keypad |
-| 4 | Open shift | Enter starting cash; skip if a shift is already open on this device |
-| 5 | **Sell** (main) | Layout above |
-| 6 | Product detail sheet | Quantity stepper, line discount, note |
-| 7 | **Payment** | Amount due, method tabs, cash keypad with quick-tender buttons (exact, next 50, next 100, …), split payment |
-| 8 | **Sale complete** | Big "Change: ₱60.00", buttons: Print · Share PDF · New sale (auto-advance after 10 s) |
-| 9 | Manager approval | PIN pad overlay for discounts over the limit, voids, refunds |
-| 10 | Sales history | Recent sales (30 days, from local DB), search by receipt number |
-| 11 | Sale detail | Reprint, share, start refund |
-| 12 | Refund | Pick items and quantities, reason, restock toggle, manager PIN |
-| 13 | Shift summary | X-report; pay in / pay out |
-| 14 | Close shift | Count cash by denomination, shows expected vs counted, Z-report print |
-| 15 | Sync status | Queued items, last sync, "Retry now", items needing attention |
-| 16 | Device settings | Printer pairing + test print, auto-lock time, about/version |
+| #   | Screen                      | Notes                                                                                                       |
+| --- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Welcome / device setup      | Only on a new or wiped device: "Manager: sign in with Google to set up this device"                         |
+| 2   | Choose branch & name device | Manager picks branch, enters device name                                                                    |
+| 3   | **PIN lock**                | Grid of cashier names (from branch staff) → 4–6 digit keypad                                                |
+| 4   | Open shift                  | Enter starting cash; skip if a shift is already open on this device                                         |
+| 5   | **Sell** (main)             | Layout above                                                                                                |
+| 6   | Product detail sheet        | Quantity stepper, line discount, note                                                                       |
+| 7   | **Payment**                 | Amount due, method tabs, cash keypad with quick-tender buttons (exact, next 50, next 100, …), split payment |
+| 8   | **Sale complete**           | Big "Change: ₱60.00", buttons: Print · Share PDF · New sale (auto-advance after 10 s)                       |
+| 9   | Manager approval            | PIN pad overlay for discounts over the limit, voids, refunds                                                |
+| 10  | Sales history               | Recent sales (30 days, from local DB), search by receipt number                                             |
+| 11  | Sale detail                 | Reprint, share, start refund                                                                                |
+| 12  | Refund                      | Pick items and quantities, reason, restock toggle, manager PIN                                              |
+| 13  | Shift summary               | X-report; pay in / pay out                                                                                  |
+| 14  | Close shift                 | Count cash by denomination, shows expected vs counted, Z-report print                                       |
+| 15  | Sync status                 | Queued items, last sync, "Retry now", items needing attention                                               |
+| 16  | Device settings             | Printer pairing + test print, auto-lock time, about/version                                                 |
 
 ### 5.3 Core flow: making a sale
 
@@ -231,12 +231,12 @@ flowchart TD
 
 ### 5.4 Sync status pill (always in the header)
 
-| State | Look | Tap opens |
-|---|---|---|
-| Online, all synced | Green dot + `cloud-check` · "Online" | Sync status screen |
-| Syncing | Spinning `refresh` · "Syncing 3…" | Sync status screen |
-| Offline | Amber `cloud-cross` · "Offline · 14 queued" | Explains: "Sales are saved on this device and will upload automatically." |
-| Error | Red `danger-triangle` · "2 need attention" | List of failed items with reason and Retry |
+| State              | Look                                        | Tap opens                                                                 |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------- |
+| Online, all synced | Green dot + `cloud-check` · "Online"        | Sync status screen                                                        |
+| Syncing            | Spinning `refresh` · "Syncing 3…"           | Sync status screen                                                        |
+| Offline            | Amber `cloud-cross` · "Offline · 14 queued" | Explains: "Sales are saved on this device and will upload automatically." |
+| Error              | Red `danger-triangle` · "2 need attention"  | List of failed items with reason and Retry                                |
 
 ### 5.5 POS behavior rules
 
@@ -302,13 +302,13 @@ The same data model renders to **ESC/POS** (thermal printer), **PDF** (share she
 
 ## 9. Glossary
 
-| Term | Meaning |
-|---|---|
-| Sale | One completed customer transaction |
-| Void | Cancel a sale **before** payment completes |
-| Refund | Return money for part or all of a completed sale |
-| Shift | A cashier's working session on one device, from opening float to cash count |
-| Float | Starting cash in the drawer |
-| Variance | Counted cash minus expected cash |
-| Device | A registered POS tablet or phone |
-| Movement | One row in the stock ledger |
+| Term     | Meaning                                                                     |
+| -------- | --------------------------------------------------------------------------- |
+| Sale     | One completed customer transaction                                          |
+| Void     | Cancel a sale **before** payment completes                                  |
+| Refund   | Return money for part or all of a completed sale                            |
+| Shift    | A cashier's working session on one device, from opening float to cash count |
+| Float    | Starting cash in the drawer                                                 |
+| Variance | Counted cash minus expected cash                                            |
+| Device   | A registered POS tablet or phone                                            |
+| Movement | One row in the stock ledger                                                 |

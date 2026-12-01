@@ -1,0 +1,7 @@
+# Workspace packages: the two apps and the shared libraries.
+packages:
+  - apps/*
+  - packages/*
+
+# React Native's bundler (Metro) works best with a flat node_modules folder.
+nodeLinker: hoisted
