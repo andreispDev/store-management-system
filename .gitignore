@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.turbo/
+.expo/
+coverage/
+
+# Environment and secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.keystore
+*.jks
+*.mobileprovision
+
+# Supabase local files
+supabase/.branches/
+supabase/.temp/
+
+# Agent skills are installed per machine (see README: "Developer tools").
+# skills-lock.json is committed so everyone gets the same version.
+.agents/
+.claude/skills/
+.claude/settings.local.json
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
