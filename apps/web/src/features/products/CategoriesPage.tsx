@@ -1,6 +1,8 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
+import { Icon } from '../../components/Icon';
+
 import {
   createCategory,
   isDuplicateNameError,
@@ -106,7 +108,7 @@ export function CategoriesPage() {
     }
     const name = newName.trim();
     const nextOrder = Math.max(0, ...categories.map((c) => c.sort_order)) + 1;
-    void run(async () => [await createCategory(name, nextOrder)], `${name} added.`).then(() =>
+    void run(async () => [await createCategory(name, nextOrder)], `${name} added`).then(() =>
       setNewName(''),
     );
   }
@@ -125,20 +127,21 @@ export function CategoriesPage() {
           updateCategory(a.id, { sort_order: aOrder }),
           updateCategory(b.id, { sort_order: bOrder }),
         ]),
-      `${a.name} moved ${direction < 0 ? 'up' : 'down'}.`,
+      `${a.name} moved ${direction < 0 ? 'up' : 'down'}`,
     );
   }
 
   return (
     <section aria-labelledby="categories-title" className="categories">
-      <p>
-        <Link to="/products">← Products</Link>
-      </p>
+      <Link to="/products" className="back-link">
+        <Icon name="back" size={18} />
+        Products
+      </Link>
       <h1 id="categories-title">Categories</h1>
       <p className="hint">Categories group products on the Sell screen, in this order.</p>
 
       <form
-        className="inline-form"
+        className="inline-form add-category"
         noValidate
         onSubmit={handleAdd}
         aria-labelledby="add-category-title"
@@ -164,14 +167,13 @@ export function CategoriesPage() {
           />
           {newError && (
             <span id={`${newId}-error`} className="error-msg">
-              <span role="img" aria-label="Error">
-                ⚠
-              </span>{' '}
+              <Icon name="error" size={18} label="Error" />
               {newError}
             </span>
           )}
         </div>
         <button type="submit" className="primary" disabled={busy}>
+          <Icon name="add" />
           Add category
         </button>
       </form>
@@ -180,13 +182,17 @@ export function CategoriesPage() {
         {status}
       </p>
       {failure && (
-        <p role="alert" className="save-failed">
+        <p role="alert" className="status-line save-failed">
+          <Icon name="error" size={18} label="Error" />
           {failure}
         </p>
       )}
 
       {categories.length === 0 ? (
-        <p>No categories yet. Add one above, for example Drinks.</p>
+        <div className="empty">
+          <Icon name="categories" size={24} />
+          <p>No categories yet. Add one above, for example Drinks.</p>
+        </div>
       ) : (
         <ol className="category-list">
           {categories.map((category, index) => (
@@ -200,7 +206,7 @@ export function CategoriesPage() {
               onRename={(name) =>
                 void run(
                   async () => [await updateCategory(category.id, { name })],
-                  `Renamed to ${name}.`,
+                  `Renamed to ${name}`,
                 )
               }
               onToggle={() =>
@@ -208,7 +214,7 @@ export function CategoriesPage() {
                   async () => [
                     await updateCategory(category.id, { is_active: !category.is_active }),
                   ],
-                  category.is_active ? `${category.name} hidden.` : `${category.name} shown.`,
+                  category.is_active ? `${category.name} hidden` : `${category.name} shown`,
                 )
               }
               onMoveUp={() => move(index, -1)}
@@ -277,9 +283,7 @@ function CategoryRow({
           />
           {error && (
             <span id={`${id}-error`} className="error-msg">
-              <span role="img" aria-label="Error">
-                ⚠
-              </span>{' '}
+              <Icon name="error" size={18} label="Error" />
               {error}
             </span>
           )}
@@ -296,7 +300,7 @@ function CategoryRow({
           aria-label={`Move ${category.name} up`}
           onClick={onMoveUp}
         >
-          <span aria-hidden="true">↑</span>
+          <Icon name="moveUp" />
         </button>
         <button
           type="button"
@@ -304,9 +308,10 @@ function CategoryRow({
           aria-label={`Move ${category.name} down`}
           onClick={onMoveDown}
         >
-          <span aria-hidden="true">↓</span>
+          <Icon name="moveDown" />
         </button>
-        <button type="button" disabled={busy} onClick={onToggle}>
+        <button type="button" className="ghost" disabled={busy} onClick={onToggle}>
+          <Icon name={category.is_active ? 'hidden' : 'shown'} />
           {category.is_active ? 'Hide' : 'Show'}
         </button>
       </form>

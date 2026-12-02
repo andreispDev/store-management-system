@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { Checkbox, SelectInput, TextInput } from '../../components/FormFields';
+import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import {
   createProduct,
@@ -126,7 +127,7 @@ export function ProductFormPage() {
         ? await createProduct(result.write)
         : await updateProduct(id, result.write);
       void navigate('/products', {
-        state: { message: `${saved.name} ${isNew ? 'added' : 'saved'}.` },
+        state: { message: `${saved.name} ${isNew ? 'added' : 'saved'}` },
       });
     } catch (error) {
       if (isDuplicateNameError(error)) {
@@ -160,9 +161,10 @@ export function ProductFormPage() {
 
   return (
     <section aria-labelledby="product-title" className="product-form-page">
-      <p>
-        <Link to="/products">← Products</Link>
-      </p>
+      <Link to="/products" className="back-link">
+        <Icon name="back" size={18} />
+        Products
+      </Link>
       <h1 id="product-title">{title}</h1>
 
       <form
@@ -274,9 +276,12 @@ export function ProductFormPage() {
           <button type="submit" className="primary" disabled={saving}>
             {saving ? 'Saving…' : isNew ? 'Add product' : 'Save changes'}
           </button>
-          <Link to="/products">Cancel</Link>
+          <Link to="/products" className="button ghost">
+            Cancel
+          </Link>
           {saveError && (
-            <p role="alert" className="save-failed">
+            <p role="alert" className="status-line save-failed">
+              <Icon name="error" size={18} label="Error" />
               {saveError}
             </p>
           )}

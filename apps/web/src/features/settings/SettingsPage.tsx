@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Checkbox, TextInput } from '../../components/FormFields';
+import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import { ReceiptPreview } from './ReceiptPreview';
 import { loadStoreSettings, saveStoreSettings } from './settingsApi';
@@ -99,7 +100,7 @@ export function SettingsPage() {
     try {
       const saved = await saveStoreSettings(result.update);
       setValues(toFormValues(saved));
-      setMessage({ kind: 'saved', text: 'Settings saved.' });
+      setMessage({ kind: 'saved', text: 'Settings saved' });
     } catch (error) {
       console.error('Could not save settings', error);
       setMessage({
@@ -233,11 +234,17 @@ export function SettingsPage() {
             <button type="submit" className="primary" disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
             </button>
-            <p role="status" className="save-ok">
-              {message?.kind === 'saved' ? message.text : ''}
+            <p role="status" className="status-line save-ok">
+              {message?.kind === 'saved' && (
+                <>
+                  <Icon name="success" size={18} />
+                  {message.text}
+                </>
+              )}
             </p>
             {message?.kind === 'failed' && (
-              <p role="alert" className="save-failed">
+              <p role="alert" className="status-line save-failed">
+                <Icon name="error" size={18} label="Error" />
                 {message.text}
               </p>
             )}

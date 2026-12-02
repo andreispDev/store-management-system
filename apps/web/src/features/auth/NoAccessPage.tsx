@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router';
 
+import { Brand } from '../../components/Brand';
 import { useAuth } from './AuthContext';
 
 /**
@@ -19,6 +20,7 @@ export function NoAccessPage() {
 
   return (
     <main className="centered-page">
+      <Brand />
       <h1>You don't have access</h1>
       {state.status === 'signed-in' && state.email && (
         <p>

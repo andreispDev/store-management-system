@@ -102,8 +102,10 @@ describe('ProductsPage', () => {
     renderAt('/products');
     await screen.findByRole('table');
     expect(rowNames()).toEqual(['Coke Mismo', 'Marlboro Red']);
-    expect(screen.getByText('₱10.00 / stick')).toBeTruthy();
-    expect(screen.getByText('₱180.00 / pack of 20')).toBeTruthy();
+    // Prices are split into a figure and a muted unit, so compare whole cells.
+    const cells = screen.getAllByRole('cell').map((cell) => cell.textContent);
+    expect(cells).toContain('₱10.00 / stick');
+    expect(cells).toContain('₱180.00 / pack of 20');
     expect(screen.getByText('Showing 2 of 2 products')).toBeTruthy();
   });
 
@@ -161,7 +163,7 @@ describe('ProductFormPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add product' }));
 
-    expect(await screen.findByText('Kopiko Black added.')).toBeTruthy();
+    expect(await screen.findByText('Kopiko Black added')).toBeTruthy();
     expect(createProduct).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Kopiko Black',
@@ -181,7 +183,7 @@ describe('ProductFormPage', () => {
     fireEvent.change(price, { target: { value: '11' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByText('Marlboro Red saved.')).toBeTruthy();
+    expect(await screen.findByText('Marlboro Red saved')).toBeTruthy();
     expect(updateProduct).toHaveBeenCalledWith(
       'p2',
       expect.objectContaining({ price_minor: 1_100 }),
@@ -230,7 +232,7 @@ describe('CategoriesPage', () => {
       target: { value: 'Snacks' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }));
-    expect(await screen.findByText('Snacks added.')).toBeTruthy();
+    expect(await screen.findByText('Snacks added')).toBeTruthy();
     expect(createCategory).toHaveBeenCalledWith('Snacks', 3);
   });
 

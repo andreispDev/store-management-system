@@ -1,0 +1,113 @@
+/*
+ * Generated from packages/design-tokens/src/tokens.ts by `pnpm --filter @sms/design-tokens generate`.
+ * Do not edit by hand: change tokens.ts and rebuild. A test fails if this file is out of date.
+ */
+:root {
+  color-scheme: light;
+  --color-bg: #f8f7f4;
+  --color-sunken: #f1efea;
+  --color-surface: #ffffff;
+  --color-raised: #f3f2ee;
+  --color-border: rgb(28 26 23 / 0.1);
+  --color-border-strong: #8f8981;
+  --color-text: #1c1a17;
+  --color-text-secondary: #57524b;
+  --color-text-muted: #716c65;
+  --color-accent: #b9471a;
+  --color-accent-hover: #9f3c15;
+  --color-on-accent: #ffffff;
+  --color-accent-ink: #a33f17;
+  --color-accent-soft: #f8ebe4;
+  --color-positive: #15803d;
+  --color-negative: #b91c1c;
+  --color-negative-soft: #fdeeee;
+  --color-paper: #fbfaf6;
+  --color-paper-ink: #2a2825;
+  --color-paper-edge: #d9d5cc;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+  --font-size-figure: 32px;
+  --control-sm: 36px;
+  --control-md: 44px;
+  --font-sans: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.06);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-medium: 200ms;
+  --duration-slow: 400ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #151413;
+    --color-sunken: #100f0e;
+    --color-surface: #1b1a18;
+    --color-raised: #252321;
+    --color-border: rgb(238 235 230 / 0.09);
+    --color-border-strong: #7d7871;
+    --color-text: #eeebe6;
+    --color-text-secondary: #aaa59d;
+    --color-text-muted: #8f8a82;
+    --color-accent: #f0874f;
+    --color-accent-hover: #f59a68;
+    --color-on-accent: #1d0f07;
+    --color-accent-ink: #f39a68;
+    --color-accent-soft: #2c1f18;
+    --color-positive: #4cc38a;
+    --color-negative: #f2555a;
+    --color-negative-soft: #2e1a1a;
+    --color-paper: #f4f2ec;
+    --color-paper-ink: #2a2825;
+    --color-paper-edge: #a39e95;
+    --shadow-sm: none;
+    --shadow-lg: none;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #151413;
+  --color-sunken: #100f0e;
+  --color-surface: #1b1a18;
+  --color-raised: #252321;
+  --color-border: rgb(238 235 230 / 0.09);
+  --color-border-strong: #7d7871;
+  --color-text: #eeebe6;
+  --color-text-secondary: #aaa59d;
+  --color-text-muted: #8f8a82;
+  --color-accent: #f0874f;
+  --color-accent-hover: #f59a68;
+  --color-on-accent: #1d0f07;
+  --color-accent-ink: #f39a68;
+  --color-accent-soft: #2c1f18;
+  --color-positive: #4cc38a;
+  --color-negative: #f2555a;
+  --color-negative-soft: #2e1a1a;
+  --color-paper: #f4f2ec;
+  --color-paper-ink: #2a2825;
+  --color-paper-edge: #a39e95;
+  --shadow-sm: none;
+  --shadow-lg: none;
+}

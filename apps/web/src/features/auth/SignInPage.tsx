@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
+import { Brand } from '../../components/Brand';
 import { env } from '../../lib/env';
 import { useAuth } from './AuthContext';
 
@@ -32,12 +33,17 @@ export function SignInPage() {
 
   return (
     <main className="centered-page">
-      <h1>Store Management System</h1>
-      <p>Sign in with the store owner's Google account.</p>
-      <button type="button" onClick={() => void handleGoogle()}>
+      <Brand />
+      <h1>Sign in</h1>
+      <p>Use the store owner's Google account.</p>
+      <button type="button" className="primary" onClick={() => void handleGoogle()}>
         Continue with Google
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="error-msg">
+          {error}
+        </p>
+      )}
       {env.enableDevLogin && <DevSignInForm />}
     </main>
   );
@@ -88,7 +94,11 @@ function DevSignInForm() {
       <button type="submit" disabled={submitting}>
         Sign in
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="error-msg">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

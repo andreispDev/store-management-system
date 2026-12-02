@@ -8,3 +8,6 @@ apps/mobile/android
 apps/mobile/ios
 .agents
 .claude
+# Generated from tokens.ts; a test checks it matches exactly.
+packages/design-tokens/tokens.css
+packages/icons/src/icons.generated.ts
