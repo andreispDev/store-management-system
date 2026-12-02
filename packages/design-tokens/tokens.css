@@ -3,21 +3,25 @@
  * Do not edit by hand: change tokens.ts and rebuild. A test fails if this file is out of date.
  */
 :root {
-  color-scheme: light;
-  --color-bg: #f8f7f4;
-  --color-sunken: #f1efea;
+  color-scheme: light dark;
+  --color-bg: #fafaf9;
+  --color-sunken: #f5f5f4;
   --color-surface: #ffffff;
-  --color-raised: #f3f2ee;
-  --color-border: rgb(28 26 23 / 0.1);
-  --color-border-strong: #8f8981;
-  --color-text: #1c1a17;
-  --color-text-secondary: #57524b;
-  --color-text-muted: #716c65;
-  --color-accent: #b9471a;
-  --color-accent-hover: #9f3c15;
-  --color-on-accent: #ffffff;
-  --color-accent-ink: #a33f17;
-  --color-accent-soft: #f8ebe4;
+  --color-raised: #f2f2f1;
+  --color-border: rgb(23 23 23 / 0.08);
+  --color-border-strong: #8a8a87;
+  --color-text: #171717;
+  --color-text-secondary: #525252;
+  --color-text-muted: #6b6b6b;
+  --color-accent: #ea580c;
+  --color-accent-from: #fb923c;
+  --color-accent-to: #ea580c;
+  --color-accent-gradient: linear-gradient(180deg, #fb923c 0%, #f97316 45%, #ea580c 100%);
+  --color-accent-gradient-hover: linear-gradient(180deg, #fdba74 0%, #fb923c 45%, #f97316 100%);
+  --color-on-accent: #1c0a02;
+  --color-accent-ink: #c2410c;
+  --color-accent-soft: #fff1e6;
+  --color-bg-glow: rgb(249 115 22 / 0.10);
   --color-positive: #15803d;
   --color-negative: #b91c1c;
   --color-negative-soft: #fdeeee;
@@ -36,78 +40,94 @@
   --space-12: 48px;
   --space-16: 64px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-md: 8px;
+  --radius-btn: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 22px;
-  --font-size-2xl: 28px;
-  --font-size-figure: 32px;
-  --control-sm: 36px;
-  --control-md: 44px;
-  --font-sans: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.06);
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 17px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 26px;
+  --font-size-figure: 30px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.10);
+  --shadow-accent-inset: inset 0 1px 0 rgb(255 255 255 / 0.35);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
   --duration-medium: 200ms;
   --duration-slow: 400ms;
 }
 
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+/* Dark: when the device is dark and the user hasn't picked light. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --color-bg: #151413;
-    --color-sunken: #100f0e;
-    --color-surface: #1b1a18;
-    --color-raised: #252321;
-    --color-border: rgb(238 235 230 / 0.09);
-    --color-border-strong: #7d7871;
-    --color-text: #eeebe6;
-    --color-text-secondary: #aaa59d;
-    --color-text-muted: #8f8a82;
-    --color-accent: #f0874f;
-    --color-accent-hover: #f59a68;
-    --color-on-accent: #1d0f07;
-    --color-accent-ink: #f39a68;
-    --color-accent-soft: #2c1f18;
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    --color-bg: #0e0e0d;
+    --color-sunken: #0a0a09;
+    --color-surface: #161615;
+    --color-raised: #1f1f1e;
+    --color-border: rgb(250 250 250 / 0.08);
+    --color-border-strong: #6b6b68;
+    --color-text: #f5f4f1;
+    --color-text-secondary: #a1a1a1;
+    --color-text-muted: #8a8a87;
+    --color-accent: #f97316;
+    --color-accent-from: #fb923c;
+    --color-accent-to: #ea580c;
+    --color-accent-gradient: linear-gradient(180deg, #fb923c 0%, #f97316 45%, #ea580c 100%);
+    --color-accent-gradient-hover: linear-gradient(180deg, #fdba74 0%, #fb923c 45%, #f97316 100%);
+    --color-on-accent: #1c0a02;
+    --color-accent-ink: #fb923c;
+    --color-accent-soft: rgb(249 115 22 / 0.12);
+    --color-bg-glow: rgb(249 115 22 / 0.12);
     --color-positive: #4cc38a;
     --color-negative: #f2555a;
-    --color-negative-soft: #2e1a1a;
+    --color-negative-soft: #2a1515;
     --color-paper: #f4f2ec;
     --color-paper-ink: #2a2825;
     --color-paper-edge: #a39e95;
     --shadow-sm: none;
-    --shadow-lg: none;
+    --shadow-md: none;
   }
 }
 
-:root[data-theme='dark'] {
+/* Dark: when the user picked dark, whatever the device says. */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
   color-scheme: dark;
-  --color-bg: #151413;
-  --color-sunken: #100f0e;
-  --color-surface: #1b1a18;
-  --color-raised: #252321;
-  --color-border: rgb(238 235 230 / 0.09);
-  --color-border-strong: #7d7871;
-  --color-text: #eeebe6;
-  --color-text-secondary: #aaa59d;
-  --color-text-muted: #8f8a82;
-  --color-accent: #f0874f;
-  --color-accent-hover: #f59a68;
-  --color-on-accent: #1d0f07;
-  --color-accent-ink: #f39a68;
-  --color-accent-soft: #2c1f18;
+  --color-bg: #0e0e0d;
+  --color-sunken: #0a0a09;
+  --color-surface: #161615;
+  --color-raised: #1f1f1e;
+  --color-border: rgb(250 250 250 / 0.08);
+  --color-border-strong: #6b6b68;
+  --color-text: #f5f4f1;
+  --color-text-secondary: #a1a1a1;
+  --color-text-muted: #8a8a87;
+  --color-accent: #f97316;
+  --color-accent-from: #fb923c;
+  --color-accent-to: #ea580c;
+  --color-accent-gradient: linear-gradient(180deg, #fb923c 0%, #f97316 45%, #ea580c 100%);
+  --color-accent-gradient-hover: linear-gradient(180deg, #fdba74 0%, #fb923c 45%, #f97316 100%);
+  --color-on-accent: #1c0a02;
+  --color-accent-ink: #fb923c;
+  --color-accent-soft: rgb(249 115 22 / 0.12);
+  --color-bg-glow: rgb(249 115 22 / 0.12);
   --color-positive: #4cc38a;
   --color-negative: #f2555a;
-  --color-negative-soft: #2e1a1a;
+  --color-negative-soft: #2a1515;
   --color-paper: #f4f2ec;
   --color-paper-ink: #2a2825;
   --color-paper-edge: #a39e95;
   --shadow-sm: none;
-  --shadow-lg: none;
+  --shadow-md: none;
 }

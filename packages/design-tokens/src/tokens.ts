@@ -2,18 +2,18 @@
  * Design tokens: the one source of colors, type, spacing, radius, depth and motion
  * for the web app (as CSS variables, see `tokens.css`) and the phone app (NativeWind, later).
  *
- * Direction (unslop, 2026-12-04):
- * - Product: selling and record-keeping for one sari-sari store owner.
- * - Character: practical, neighborly, exact with money.
- * - World: the store window: hand-lettered price signs, the utang notebook, paper receipts.
- * - Surfaces stay quiet warm neutrals; the warmth lives in one ember-orange accent
- *   and in the "moments": the paper receipt and big tabular peso figures.
- * - Signature: the torn receipt edge, only on receipt-like things.
+ * Direction (revised 2026-12-04 with the client):
+ * - A clean, enterprise-grade app look: near-neutral surfaces, hairline borders, compact
+ *   Geist type, Geist Mono for figures (reference: vettedleads.app's type and spacing).
+ * - Brand: an **orange gradient** for the primary action, and a minimal orange glow in
+ *   the page background so it isn't flat.
+ * - Light and dark themes; the user can follow the system or pick one.
+ * - The paper receipt (thermal paper, torn edge) stays the one rich "moment".
  */
 
-/** One color theme. Every value is a CSS color. */
+/** One color theme. Values are CSS colors; `*Gradient` values are CSS gradients. */
 export interface ColorTheme {
-  /** Page background. */
+  /** Page background (under the glow). */
   bg: string;
   /** The deepest surface: the navigation sidebar. */
   sunken: string;
@@ -21,23 +21,29 @@ export interface ColorTheme {
   surface: string;
   /** Inputs, hovered and selected rows. */
   raised: string;
-  /** Hairlines between things: primary text at about 10%. */
+  /** Hairlines between things. */
   border: string;
-  /** Input borders: strong enough for 3:1 against the surface (WCAG 1.4.11). */
+  /** Input borders: at least 3:1 against the surface (WCAG 1.4.11). */
   borderStrong: string;
   text: string;
   textSecondary: string;
-  /** Meta and captions only; about 4.5:1 on its surface. */
+  /** Meta and captions only; at least 4.5:1 on its surface. */
   textMuted: string;
-  /** The one accent: primary buttons, the current page, key figures. */
+  /** Solid brand orange: focus ring, current-page icon, small marks. */
   accent: string;
-  accentHover: string;
-  /** Text on top of the accent. */
+  /** The primary button's gradient stops (top → bottom). */
+  accentFrom: string;
+  accentTo: string;
+  accentGradient: string;
+  accentGradientHover: string;
+  /** Text on the orange gradient. Dark, because white on bright orange fails 4.5:1. */
   onAccent: string;
-  /** The accent used as text or ink on the page (links), at 4.5:1. */
+  /** Orange used as text or ink on the page (links), at 4.5:1. */
   accentInk: string;
-  /** A very light accent wash for the selected navigation item. */
+  /** A light orange wash for the selected navigation item. */
   accentSoft: string;
+  /** The minimal orange glow at the top of the page background. */
+  bgGlow: string;
   positive: string;
   negative: string;
   negativeSoft: string;
@@ -47,22 +53,29 @@ export interface ColorTheme {
   paperEdge: string;
 }
 
+const ORANGE_GRADIENT = 'linear-gradient(180deg, #fb923c 0%, #f97316 45%, #ea580c 100%)';
+const ORANGE_GRADIENT_HOVER = 'linear-gradient(180deg, #fdba74 0%, #fb923c 45%, #f97316 100%)';
+
 export const colors: { light: ColorTheme; dark: ColorTheme } = {
   light: {
-    bg: '#f8f7f4',
-    sunken: '#f1efea',
+    bg: '#fafaf9',
+    sunken: '#f5f5f4',
     surface: '#ffffff',
-    raised: '#f3f2ee',
-    border: 'rgb(28 26 23 / 0.1)',
-    borderStrong: '#8f8981',
-    text: '#1c1a17',
-    textSecondary: '#57524b',
-    textMuted: '#716c65',
-    accent: '#b9471a',
-    accentHover: '#9f3c15',
-    onAccent: '#ffffff',
-    accentInk: '#a33f17',
-    accentSoft: '#f8ebe4',
+    raised: '#f2f2f1',
+    border: 'rgb(23 23 23 / 0.08)',
+    borderStrong: '#8a8a87',
+    text: '#171717',
+    textSecondary: '#525252',
+    textMuted: '#6b6b6b',
+    accent: '#ea580c',
+    accentFrom: '#fb923c',
+    accentTo: '#ea580c',
+    accentGradient: ORANGE_GRADIENT,
+    accentGradientHover: ORANGE_GRADIENT_HOVER,
+    onAccent: '#1c0a02',
+    accentInk: '#c2410c',
+    accentSoft: '#fff1e6',
+    bgGlow: 'rgb(249 115 22 / 0.10)',
     positive: '#15803d',
     negative: '#b91c1c',
     negativeSoft: '#fdeeee',
@@ -71,23 +84,27 @@ export const colors: { light: ColorTheme; dark: ColorTheme } = {
     paperEdge: '#d9d5cc',
   },
   dark: {
-    bg: '#151413',
-    sunken: '#100f0e',
-    surface: '#1b1a18',
-    raised: '#252321',
-    border: 'rgb(238 235 230 / 0.09)',
-    borderStrong: '#7d7871',
-    text: '#eeebe6',
-    textSecondary: '#aaa59d',
-    textMuted: '#8f8a82',
-    accent: '#f0874f',
-    accentHover: '#f59a68',
-    onAccent: '#1d0f07',
-    accentInk: '#f39a68',
-    accentSoft: '#2c1f18',
+    bg: '#0e0e0d',
+    sunken: '#0a0a09',
+    surface: '#161615',
+    raised: '#1f1f1e',
+    border: 'rgb(250 250 250 / 0.08)',
+    borderStrong: '#6b6b68',
+    text: '#f5f4f1',
+    textSecondary: '#a1a1a1',
+    textMuted: '#8a8a87',
+    accent: '#f97316',
+    accentFrom: '#fb923c',
+    accentTo: '#ea580c',
+    accentGradient: ORANGE_GRADIENT,
+    accentGradientHover: ORANGE_GRADIENT_HOVER,
+    onAccent: '#1c0a02',
+    accentInk: '#fb923c',
+    accentSoft: 'rgb(249 115 22 / 0.12)',
+    bgGlow: 'rgb(249 115 22 / 0.12)',
     positive: '#4cc38a',
     negative: '#f2555a',
-    negativeSoft: '#2e1a1a',
+    negativeSoft: '#2a1515',
     paper: '#f4f2ec',
     paperInk: '#2a2825',
     paperEdge: '#a39e95',
@@ -111,38 +128,42 @@ export const space = {
 /** Corner radius in pixels. Nested radius: inner = outer − padding, never below 4. */
 export const radius = {
   sm: 6, // tags, keycaps
-  md: 10, // inputs, buttons, rows
-  lg: 14, // cards
-  xl: 18, // panels
+  md: 8, // inputs, rows
+  btn: 10, // buttons
+  lg: 12, // cards
+  xl: 16, // panels
 } as const;
 
-/** Font sizes in pixels. Body is 16 so prices and labels read easily at the counter. */
+/** Font sizes in pixels: a compact app scale (Geist reads well small). */
 export const fontSize = {
   xs: 12,
-  sm: 14,
-  md: 16,
-  lg: 18,
-  xl: 22,
-  '2xl': 28,
-  figure: 32,
+  sm: 13,
+  md: 15,
+  lg: 17,
+  xl: 20,
+  '2xl': 26,
+  figure: 30,
 } as const;
 
 /** Both families are bundled with the app (@fontsource), so they work offline. */
 export const fontFamily = {
-  sans: "'Figtree Variable', 'Figtree', system-ui, sans-serif",
-  mono: "'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace",
+  sans: "'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+  mono: "'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace",
 } as const;
 
-/** Control heights in pixels: touch-friendly everywhere. */
+/** Control heights in pixels. 40 stays comfortable for touch. */
 export const controlHeight = {
-  sm: 36,
-  md: 44,
+  sm: 32,
+  md: 40,
 } as const;
 
-/** Light theme only; the dark theme uses surface steps and hairlines instead. */
+/** Depth. In dark mode small shadows disappear; surfaces and hairlines carry depth. */
 export const shadow = {
-  sm: '0 1px 2px rgb(0 0 0 / 0.05)',
-  lg: '0 8px 24px rgb(0 0 0 / 0.06)',
+  sm: '0 1px 2px rgb(0 0 0 / 0.04)',
+  md: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04)',
+  lg: '0 12px 32px rgb(0 0 0 / 0.10)',
+  /** A soft top highlight on the gradient button. */
+  accentInset: 'inset 0 1px 0 rgb(255 255 255 / 0.35)',
 } as const;
 
 /** One easing curve and a few durations (milliseconds). */

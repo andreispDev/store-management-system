@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Checkbox, TextInput } from '../../components/FormFields';
 import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
+import { AppearanceSettings } from './AppearanceSettings';
 import { ReceiptPreview } from './ReceiptPreview';
 import { loadStoreSettings, saveStoreSettings } from './settingsApi';
 import {
@@ -251,7 +252,10 @@ export function SettingsPage() {
           </div>
         </form>
 
-        <ReceiptPreview values={values} />
+        <div className="settings-aside">
+          <AppearanceSettings />
+          <ReceiptPreview values={values} />
+        </div>
       </div>
 
       <div aria-live="polite" className="visually-hidden">

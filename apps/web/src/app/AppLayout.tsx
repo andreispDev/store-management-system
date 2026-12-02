@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 
 import { Brand } from '../components/Brand';
 import { Icon } from '../components/Icon';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../features/auth/AuthContext';
 import { NAV_ITEMS } from './navigation';
 import { NavDrawer } from './NavDrawer';
@@ -22,14 +23,35 @@ function NavLinks() {
   );
 }
 
-/** Who's signed in, and Sign out. */
+/** "Rosa Owner" → "RO". */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+}
+
+/** Who's signed in, the theme switch and Sign out. */
 function AccountFooter() {
   const { state, signOut } = useAuth();
   const access = state.status === 'signed-in' ? state.access : null;
   return (
     <div className="account">
-      <span className="user">{access?.fullName}</span>
-      <button type="button" className="button ghost" onClick={() => void signOut()}>
+      {access && (
+        <div className="account-user">
+          <span className="avatar" aria-hidden="true">
+            {initials(access.fullName)}
+          </span>
+          <span className="account-text">
+            <span className="account-name">{access.fullName}</span>
+            <span className="account-email">{access.email}</span>
+          </span>
+        </div>
+      )}
+      <ThemeToggle withLabel />
+      <button type="button" className="ghost" onClick={() => void signOut()}>
         <Icon name="signOut" />
         Sign out
       </button>
@@ -52,6 +74,8 @@ export function AppLayout() {
           <AccountFooter />
         </NavDrawer>
         <Brand />
+        <span className="top-bar-spacer" />
+        <ThemeToggle />
       </header>
 
       <aside className="sidebar">

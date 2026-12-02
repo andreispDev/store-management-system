@@ -1,8 +1,9 @@
 /*
  * Web app styles, built on @sms/design-tokens (tokens.css is imported first in main.tsx).
  *
- * Direction (unslop): quiet warm-neutral chrome, one ember accent used rarely, and the
- * richness kept for the "moments": the paper receipt and the peso figures.
+ * Look: clean, enterprise-grade chrome (near-neutral surfaces, hairlines, compact Geist
+ * type, Geist Mono figures), an orange gradient for the primary action and the brand mark,
+ * and a minimal orange glow in the page background. Light and dark themes.
  * Every size is on the 4px grid; colors only come from tokens.
  */
 
@@ -18,8 +19,15 @@ html {
   font-family: var(--font-sans);
   font-size: 100%;
   line-height: 1.5;
-  background: var(--color-bg);
   color: var(--color-text);
+  /* Minimal background gradient: a soft orange glow at the top, fading into the page. */
+  background:
+    radial-gradient(60rem 28rem at 12% -8rem, var(--color-bg-glow), transparent 70%),
+    radial-gradient(48rem 24rem at 100% -10rem, var(--color-bg-glow), transparent 70%),
+    var(--color-bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -32,12 +40,14 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 h1 {
   font-size: var(--font-size-2xl);
+  letter-spacing: -0.02em;
 }
 
 h2 {
@@ -56,6 +66,10 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
 }
 
 .icon {
@@ -78,7 +92,7 @@ a {
 
 /* ---------------------------------------------------------------- Buttons */
 
-/* Secondary is the default: raised surface with a hairline. */
+/* Secondary is the default: a surface with a hairline. */
 button,
 a.button {
   display: inline-flex;
@@ -88,18 +102,21 @@ a.button {
   min-block-size: var(--control-md);
   padding-inline: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-md);
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition:
     background-color var(--duration-fast) var(--ease),
     border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
     transform var(--duration-fast) var(--ease);
 }
 
@@ -118,14 +135,19 @@ a.button .icon {
   color: var(--color-text-secondary);
 }
 
+/* Primary: the orange gradient with a soft top highlight. Dark text passes 4.5:1. */
 :is(button, a.button).primary {
   border-color: transparent;
-  background: var(--color-accent);
+  background: var(--color-accent-gradient);
   color: var(--color-on-accent);
+  font-weight: 600;
+  box-shadow:
+    var(--shadow-accent-inset),
+    0 1px 2px rgb(0 0 0 / 0.12);
 }
 
 :is(button, a.button).primary:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-accent-gradient-hover);
 }
 
 :is(button, a.button).primary .icon {
@@ -152,49 +174,93 @@ a.button .icon {
   box-shadow: none;
 }
 
+.icon-button .icon {
+  color: var(--color-text-secondary);
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
   box-shadow: none;
 }
 
+/* ---------------------------------------------------------------- Brand */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-gradient);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-accent-inset);
+}
+
 /* ---------------------------------------------------------------- Sign-in and No access */
 
-.centered-page {
+.auth-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+  /* A faint dotted grid that fades out toward the bottom, like a cutting mat. */
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--color-text) 14%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(#000 0%, #000 55%, rgb(0 0 0 / 0.35) 100%);
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+}
+
+.auth-card {
   display: grid;
   gap: var(--space-4);
-  max-inline-size: 26rem;
-  margin: 0 auto;
-  padding: var(--space-16) var(--space-4);
+  align-self: start;
+  inline-size: min(26rem, 100% - 2 * var(--space-4));
+  margin: var(--space-16) auto;
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
 }
 
-.centered-page .brand {
-  margin-block-end: var(--space-4);
-}
-
-.centered-page h1 {
-  font-size: var(--font-size-2xl);
-}
-
-.centered-page > p {
+.auth-card > p {
   color: var(--color-text-secondary);
 }
 
-.centered-page > button {
+.auth-card > button {
   inline-size: 100%;
 }
 
 .dev-sign-in {
   display: grid;
   gap: var(--space-3);
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-2);
   padding: var(--space-5);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
 }
 
 .dev-sign-in h2 {
-  font-size: var(--font-size-md);
+  font-size: 14px;
 }
 
 .dev-sign-in p {
@@ -203,18 +269,6 @@ button:disabled {
 }
 
 /* ---------------------------------------------------------------- App layout */
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-
-.brand .icon {
-  color: var(--color-accent);
-}
 
 .app-layout {
   display: grid;
@@ -230,9 +284,14 @@ button:disabled {
   align-items: center;
   gap: var(--space-2);
   min-block-size: 56px;
-  padding-inline: var(--space-2) var(--space-4);
+  padding-inline: var(--space-2);
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.top-bar-spacer {
+  flex: 1;
 }
 
 .sidebar {
@@ -246,7 +305,7 @@ button:disabled {
 
 @media (min-width: 60rem) {
   .app-layout {
-    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-columns: 256px minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
 
@@ -261,40 +320,41 @@ button:disabled {
     flex-direction: column;
     gap: var(--space-6);
     block-size: 100dvh;
-    padding: var(--space-5) var(--space-3);
+    padding: var(--space-4) var(--space-3);
     border-inline-end: 1px solid var(--color-border);
-    background: var(--color-sunken);
+    background: color-mix(in srgb, var(--color-sunken) 80%, transparent);
   }
 
   .sidebar .brand {
-    padding-inline: var(--space-3);
+    padding: var(--space-1) var(--space-2);
   }
 
   .sidebar nav {
     flex: 1;
+    overflow-y: auto;
   }
 
   .page {
-    padding: var(--space-8) var(--space-8) var(--space-16);
+    padding: var(--space-8) var(--space-10) var(--space-16);
   }
 
   .page > * {
-    max-inline-size: 72rem;
+    max-inline-size: 76rem;
   }
 }
 
-/* Menu rows: one height, one icon column, one gap. */
+/* Menu rows: compact, one height, one icon column. */
 .nav-list {
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .nav-list .group-start {
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-4);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
 }
 
@@ -302,10 +362,12 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-block-size: 40px;
+  min-block-size: 36px;
   padding-inline: var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   transition:
     background-color var(--duration-fast) var(--ease),
@@ -313,6 +375,8 @@ button:disabled {
 }
 
 .nav-list a .icon {
+  inline-size: 18px;
+  block-size: 18px;
   color: var(--color-text-muted);
 }
 
@@ -321,32 +385,74 @@ button:disabled {
   color: var(--color-text);
 }
 
-/* Current page: tinted row, accent icon and medium weight, so it isn't color alone. */
+/* Current page: raised row, primary text and an orange icon (not color alone). */
 .nav-list a[aria-current='page'] {
-  background: var(--color-accent-soft);
+  background: var(--color-surface);
   color: var(--color-text);
-  font-weight: 500;
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    var(--shadow-sm);
 }
 
 .nav-list a[aria-current='page'] .icon {
   color: var(--color-accent);
 }
 
+/* Account: avatar, name and email, then theme and sign out. */
 .account {
   display: grid;
-  gap: var(--space-2);
-  padding-block-start: var(--space-4);
+  gap: 2px;
+  padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
 }
 
-.account .user {
-  padding-inline: var(--space-3);
+.account-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.account-text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.account-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-email {
+  overflow: hidden;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .account button {
   justify-content: flex-start;
+  min-block-size: 36px;
+  padding-inline: var(--space-3);
+}
+
+.theme-toggle .icon {
+  inline-size: 18px;
+  block-size: 18px;
 }
 
 @media (forced-colors: active) {
@@ -405,6 +511,7 @@ button:disabled {
   gap: var(--space-4);
   block-size: 100svh;
   padding: var(--space-3);
+  border-inline-end: 1px solid var(--color-border);
   background: var(--color-sunken);
   overflow-y: auto;
   scroll-snap-align: start;
@@ -452,7 +559,7 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-block-end: var(--space-6);
 }
 
@@ -467,6 +574,7 @@ button:disabled {
   margin-block-end: var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -493,7 +601,7 @@ button:disabled {
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
 }
@@ -522,7 +630,66 @@ button:disabled {
   padding: var(--space-8);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
   color: var(--color-text-secondary);
+}
+
+.empty .icon {
+  color: var(--color-accent);
+}
+
+/* ---------------------------------------------------------------- Segmented control (theme) */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  background: var(--color-raised);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 34px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:checked) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    var(--shadow-sm);
+}
+
+.segment:has(input:checked) .icon {
+  color: var(--color-accent);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 /* ---------------------------------------------------------------- Forms */
@@ -535,7 +702,7 @@ button:disabled {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .settings-form legend {
@@ -543,8 +710,9 @@ button:disabled {
   inline-size: 100%;
   margin-block-end: var(--space-1);
   padding: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .settings-form legend + * {
@@ -557,6 +725,7 @@ button:disabled {
 }
 
 .field label {
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -564,7 +733,8 @@ button:disabled {
   color: var(--color-text-muted);
 }
 
-:is(.field, .filters, .inline-form) :is(input:not([type='checkbox']), textarea, select) {
+:is(.field, .filters, .inline-form, .dev-sign-in)
+  :is(input:not([type='checkbox']), textarea, select) {
   inline-size: 100%;
   min-block-size: var(--control-md);
   padding: var(--space-2) var(--space-3);
@@ -574,11 +744,21 @@ button:disabled {
   color: var(--color-text);
   font: inherit;
   font-size: max(1rem, 1em);
-  transition: border-color var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
 }
 
-:is(.field, .filters, .inline-form) :is(input, textarea, select):hover {
+:is(.field, .filters, .inline-form, .dev-sign-in) :is(input, textarea, select):hover {
   border-color: var(--color-text-muted);
+}
+
+/* Focus: orange border plus a soft orange ring. */
+:is(.field, .filters, .inline-form, .dev-sign-in)
+  :is(input:not([type='checkbox']), textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .field textarea {
@@ -661,13 +841,22 @@ button:disabled {
 
 @media (min-width: 72rem) {
   .settings-layout {
-    grid-template-columns: minmax(0, 40rem) 20rem;
+    grid-template-columns: minmax(0, 40rem) 22rem;
   }
 
-  .receipt-preview {
+  .settings-aside {
     position: sticky;
     inset-block-start: var(--space-8);
   }
+}
+
+.settings-aside {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.settings-aside .settings-form fieldset {
+  margin: 0;
 }
 
 /*
@@ -791,7 +980,7 @@ button:disabled {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .products-table {
@@ -810,6 +999,7 @@ button:disabled {
 .products-table :is(th, td) {
   padding: var(--space-3) var(--space-4);
   border-block-end: 1px solid var(--color-border);
+  font-size: 14px;
   text-align: start;
   vertical-align: middle;
 }
@@ -819,8 +1009,9 @@ button:disabled {
 }
 
 .products-table thead th {
+  background: var(--color-sunken);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: 500;
 }
 

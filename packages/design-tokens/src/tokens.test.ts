@@ -25,14 +25,21 @@ describe('tokens.css', () => {
     expect(committed).toBe(toCss());
   });
 
-  it('defines light and dark themes, with dark following the device or data-theme', () => {
+  it('follows the device by default and the color-scheme meta when the user picks a theme', () => {
     const css = toCss();
-    expect(css).toContain('--color-accent: #b9471a;');
+    expect(css).toContain('color-scheme: light dark;');
     expect(css).toContain('@media (prefers-color-scheme: dark)');
-    expect(css).toContain(":root[data-theme='dark']");
+    expect(css).toContain(":root:has(> head > meta[name='color-scheme'][content='dark'])");
+    expect(css).toContain(":root:has(> head > meta[name='color-scheme'][content='light'])");
+    expect(css).toContain('--color-accent-gradient: linear-gradient(');
     expect(css).toContain('--space-4: 16px;');
   });
 });
+
+/** Every #rrggbb color inside a CSS gradient. */
+function gradientStops(gradient: string): string[] {
+  return gradient.match(/#[0-9a-f]{6}/gi) ?? [];
+}
 
 describe('contrast (WCAG 2.1 AA)', () => {
   for (const [name, theme] of Object.entries(colors)) {
@@ -44,8 +51,18 @@ describe('contrast (WCAG 2.1 AA)', () => {
       }
     });
 
-    it(`${name}: the accent works as a button and as link text`, () => {
-      expect(contrast(theme.onAccent, theme.accent)).toBeGreaterThanOrEqual(4.5);
+    it(`${name}: button text reads on every stop of the orange gradient, also on hover`, () => {
+      const stops = [
+        ...gradientStops(theme.accentGradient),
+        ...gradientStops(theme.accentGradientHover),
+      ];
+      expect(stops.length).toBeGreaterThanOrEqual(6);
+      for (const stop of stops) expect(contrast(theme.onAccent, stop)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.onAccent, theme.accentFrom)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.onAccent, theme.accentTo)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`${name}: the accent works as link text`, () => {
       expect(contrast(theme.accentInk, theme.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(theme.accentInk, theme.surface)).toBeGreaterThanOrEqual(4.5);
     });

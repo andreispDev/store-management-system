@@ -1,7 +1,6 @@
 // Fonts are bundled (no font CDN), so they load offline and nothing is sent to a third party.
-import '@fontsource-variable/figtree';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '@sms/design-tokens/tokens.css';
 import './styles.css';
 

@@ -30,11 +30,16 @@ function scaleVars(prefix: string, scale: Record<string, number | string>, unit 
     .join('\n');
 }
 
+const DARK_META = `:root:has(> head > meta[name='color-scheme'][content='dark'])`;
+const LIGHT_META = `:root:has(> head > meta[name='color-scheme'][content='light'])`;
+
 /**
  * Builds `tokens.css`: every token as a CSS custom property.
  *
- * The light theme is the default. The dark theme follows the device setting, and
- * `data-theme="light" | "dark"` on `<html>` overrides it (for the theme switch, #45).
+ * Theme (Modern Web Guidance, dark-mode-toggle): the page follows the device by default.
+ * A user's choice is written to `<meta name="color-scheme">` (`light` or `dark`) by an
+ * inline script in index.html, and these rules follow that meta. Without JS the page
+ * still follows the device.
  */
 export function toCss(): string {
   return `/*
@@ -42,7 +47,7 @@ export function toCss(): string {
  * Do not edit by hand: change tokens.ts and rebuild. A test fails if this file is out of date.
  */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 ${colorVars(colors.light, '  ')}
 
 ${scaleVars('space', space)}
@@ -52,27 +57,34 @@ ${scaleVars('control', controlHeight)}
   --font-sans: ${fontFamily.sans};
   --font-mono: ${fontFamily.mono};
   --shadow-sm: ${shadow.sm};
+  --shadow-md: ${shadow.md};
   --shadow-lg: ${shadow.lg};
+  --shadow-accent-inset: ${shadow.accentInset};
   --ease: ${motion.ease};
   --duration-fast: ${motion.fast}ms;
   --duration-medium: ${motion.medium}ms;
   --duration-slow: ${motion.slow}ms;
 }
 
+${LIGHT_META} {
+  color-scheme: light;
+}
+
+/* Dark: when the device is dark and the user hasn't picked light. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
 ${colorVars(colors.dark, '    ')}
     --shadow-sm: none;
-    --shadow-lg: none;
+    --shadow-md: none;
   }
 }
 
-:root[data-theme='dark'] {
+/* Dark: when the user picked dark, whatever the device says. */
+${DARK_META} {
   color-scheme: dark;
 ${colorVars(colors.dark, '  ')}
   --shadow-sm: none;
-  --shadow-lg: none;
+  --shadow-md: none;
 }
 `;
 }
