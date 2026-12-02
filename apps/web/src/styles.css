@@ -139,3 +139,185 @@ button {
     border-inline-start-color: Highlight;
   }
 }
+
+/* Hides content visually but keeps it for screen readers. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Settings page: form on the left, receipt preview on the right on wide screens. */
+.settings-layout {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 36rem) 20rem;
+  }
+
+  .receipt-preview {
+    position: sticky;
+    inset-block-start: 1.5rem;
+  }
+}
+
+.settings-form fieldset {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.settings-form legend {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-end: 1.25rem;
+}
+
+.field:last-child {
+  margin-block-end: 0;
+}
+
+.field input,
+.field textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid light-dark(#767676, #8a919e);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.hint {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Error state: border, background and text with an icon, so it isn't shown by color alone. */
+.field :is(input, textarea)[aria-invalid='true'] {
+  border-color: light-dark(#b91c1c, #ef5b5b);
+  border-width: 2px;
+  background: light-dark(#fdecec, #2a1416);
+}
+
+.error-msg,
+.save-failed {
+  color: light-dark(#b91c1c, #ef5b5b);
+  font-size: 0.875rem;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+}
+
+.checkbox-field input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.form-actions p {
+  margin: 0;
+}
+
+button.primary {
+  min-block-size: 48px;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: light-dark(#ffffff, #0f1115);
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.save-ok {
+  color: light-dark(#15803d, #3fb66b);
+}
+
+/* Receipt preview: narrow, like a softcopy receipt shared to a phone. */
+.receipt-preview {
+  margin: 0;
+}
+
+.receipt-preview figcaption {
+  margin-block-end: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.receipt {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #14171c;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.receipt p {
+  margin: 0.125rem 0;
+  overflow-wrap: anywhere;
+}
+
+.receipt hr {
+  border: 0;
+  border-block-start: 1px dashed #767676;
+}
+
+.receipt-store {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: start;
+}
+
+.receipt-total {
+  font-weight: 700;
+}

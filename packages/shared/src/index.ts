@@ -24,6 +24,13 @@ export {
   THOUSANDTHS_PER_PERCENT,
   type FormatMoneyOptions,
 } from './money';
+export {
+  formatPeso,
+  STORE_CURRENCY,
+  STORE_LOCALE,
+  STORE_TIME_ZONE,
+  thousandthsToPercent,
+} from './store';
 export { calculateTax, type TaxBreakdown } from './tax';
 export {
   calculateSaleTotals,
