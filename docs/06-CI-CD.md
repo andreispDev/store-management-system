@@ -154,7 +154,7 @@ jobs:
 | `EXPO_TOKEN`                                         | mobile-release                            |
 | `SENTRY_AUTH_TOKEN`                                  | source-map upload                         |
 
-The Supabase **secret key** goes only in **Netlify environment variables** (for Node functions), never in GitHub workflow logs or the apps.
+The apps never use the Supabase **secret key**; there are no server functions that need it. It's never put in workflow logs or the apps.
 
 ---
 
