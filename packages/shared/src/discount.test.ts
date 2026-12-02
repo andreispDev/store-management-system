@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateDiscount, needsManagerApproval } from './discount';
+import { calculateDiscount } from './discount';
 import { InvalidAmountError, InvalidRateError } from './errors';
 
 describe('calculateDiscount', () => {
@@ -33,20 +33,5 @@ describe('calculateDiscount', () => {
       InvalidRateError,
     );
     expect(() => calculateDiscount(-1, undefined)).toThrow(InvalidAmountError);
-  });
-});
-
-describe('needsManagerApproval', () => {
-  it('allows discounts up to the limit', () => {
-    expect(needsManagerApproval(0, 10_000, 10)).toBe(false);
-    expect(needsManagerApproval(1_000, 10_000, 10)).toBe(false);
-  });
-
-  it('requires approval above the limit', () => {
-    expect(needsManagerApproval(1_001, 10_000, 10)).toBe(true);
-  });
-
-  it('requires approval for any discount when the limit is 0%', () => {
-    expect(needsManagerApproval(1, 10_000, 0)).toBe(true);
   });
 });

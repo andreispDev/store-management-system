@@ -1,30 +1,13 @@
-import type { StaffAccess, StaffRole } from '@sms/shared';
 import type { ReactNode } from 'react';
 
-import { AuthContext, type AuthState } from '../features/auth/AuthContext';
+import { AuthContext, type AuthState, type OwnerAccess } from '../features/auth/AuthContext';
 
-/** Builds a signed-in person's access with the given branch roles. */
-export function accessWith(
-  roles: [branchCode: string, role: StaffRole][],
-  isOwner = false,
-): StaffAccess {
-  return {
-    staffId: 'staff-1',
-    fullName: 'Test Person',
-    email: 'test@example.test',
-    isOwner,
-    roles: roles.map(([branchCode, role]) => ({
-      branchId: `id-${branchCode}`,
-      branchCode,
-      branchName: `Branch ${branchCode}`,
-      role,
-    })),
-  };
-}
+/** The store's Owner, for tests. */
+export const ownerAccess: OwnerAccess = { fullName: 'Test Owner', email: 'owner@example.test' };
 
-/** Signed-in state for tests. */
-export function signedIn(access: StaffAccess | null): AuthState {
-  return { status: 'signed-in', email: 'test@example.test', access };
+/** Signed-in state for tests. Pass `null` for a login that isn't the Owner. */
+export function signedIn(access: OwnerAccess | null): AuthState {
+  return { status: 'signed-in', email: access?.email ?? 'someone@example.test', access };
 }
 
 /** Provides a fixed sign-in state to components under test, with no real Supabase calls. */

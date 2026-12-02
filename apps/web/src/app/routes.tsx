@@ -1,18 +1,16 @@
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { NoAccessPage } from '../features/auth/NoAccessPage';
 import { RequireAccess } from '../features/auth/RequireAccess';
 import { SignInPage } from '../features/auth/SignInPage';
 import { AppLayout } from './AppLayout';
-import { HomeRedirect } from './HomeRedirect';
 import { NAV_ITEMS } from './navigation';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
- * Every route in the Admin Web.
+ * Every route in the web app.
  *
- * Signed-in pages sit under one guarded layout. Each page has its own guard too,
- * so typing a URL for a page your role doesn't include shows "You can't open this page".
+ * Signed-in pages sit under one guarded layout: only the store's Owner gets past it.
  */
 export const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignInPage /> },
@@ -25,14 +23,10 @@ export const routes: RouteObject[] = [
       </RequireAccess>
     ),
     children: [
-      { index: true, element: <HomeRedirect /> },
+      { index: true, element: <Navigate to="/home" replace /> },
       ...NAV_ITEMS.map((item) => ({
         path: item.path,
-        element: (
-          <RequireAccess permissions={item.permissions}>
-            <PlaceholderPage item={item} />
-          </RequireAccess>
-        ),
+        element: <PlaceholderPage item={item} />,
       })),
       {
         path: '*',

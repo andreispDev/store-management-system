@@ -1,12 +1,12 @@
 /**
- * @sms/shared: business rules used by both the Admin Web and the POS app.
+ * @sms/shared: business rules used by both the web app and the phone app.
  *
  * Keep this package free of UI and network code so it runs anywhere
  * (browser, React Native, Node.js, tests).
  */
 export { allocateProportionally } from './allocate';
 export { calculateChangeDue } from './change';
-export { calculateDiscount, needsManagerApproval, type Discount } from './discount';
+export { calculateDiscount, type Discount } from './discount';
 export {
   InsufficientPaymentError,
   InvalidAmountError,
@@ -24,14 +24,6 @@ export {
   THOUSANDTHS_PER_PERCENT,
   type FormatMoneyOptions,
 } from './money';
-export {
-  canUseAdminWeb,
-  hasPermission,
-  type BranchRole,
-  type Permission,
-  type StaffAccess,
-  type StaffRole,
-} from './permissions';
 export { calculateTax, type TaxBreakdown } from './tax';
 export {
   calculateSaleTotals,

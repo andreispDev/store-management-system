@@ -1,5 +1,6 @@
 -- =============================================================================
--- Access foundation tests: invite linking (E2-4) and row-level security (E2-3).
+-- Owner-only access tests: linking the Owner's Google login and row-level
+-- security on store_owner and store_settings (E2-13, #145).
 -- Every rule is tested both ways: who CAN and who CANNOT.
 -- Run with: pnpm db:test
 --
@@ -9,222 +10,169 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(24);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (created as the database owner, so RLS does not apply)
 -- -----------------------------------------------------------------------------
-insert into public.branches (id, code, name) values
-  ('11111111-0000-0000-0000-000000000001', 'TB1', 'Test Branch One'),
-  ('11111111-0000-0000-0000-000000000002', 'TB2', 'Test Branch Two');
 
--- Staff are invited (by email) before they ever sign in.
-insert into public.staff_members (id, full_name, email, is_owner) values
-  ('22222222-0000-0000-0000-000000000001', 'Test Owner', 'owner@t.test', true),
-  ('22222222-0000-0000-0000-000000000002', 'Test Manager', 'MANAGER@t.test', false), -- case differs on purpose
-  ('22222222-0000-0000-0000-000000000003', 'Test Clerk', 'clerk@t.test', false),
-  ('22222222-0000-0000-0000-000000000004', 'Test Cashier', null, false),
-  ('22222222-0000-0000-0000-000000000005', 'Late Joiner', 'late@t.test', false),
-  ('22222222-0000-0000-0000-000000000006', 'Pending Person', 'pending@t.test', false);
-
-insert into public.staff_branch_roles (staff_id, branch_id, role) values
-  ('22222222-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000001', 'manager'),
-  ('22222222-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000001', 'inventory_clerk'),
-  ('22222222-0000-0000-0000-000000000003', '11111111-0000-0000-0000-000000000002', 'inventory_clerk'),
-  ('22222222-0000-0000-0000-000000000004', '11111111-0000-0000-0000-000000000001', 'cashier');
+-- Start from no Owner (the local seed adds one).
+delete from public.store_owner;
 
 -- Logins. "providers" tells us how the person signed in.
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data) values
-  ('33333333-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@t.test', now(), '{"provider":"google","providers":["google"]}'),
-  ('33333333-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'manager@t.test', now(), '{"provider":"google","providers":["google"]}'),
-  ('33333333-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'clerk@t.test', now(), '{"provider":"google","providers":["google"]}'),
-  ('33333333-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'stranger@t.test', now(), '{"provider":"google","providers":["google"]}'),
-  -- Someone signs up with email + password using an invited person's address.
-  ('33333333-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'late@t.test', now(), '{"provider":"email","providers":["email"]}'),
+  -- Someone signs up with email + password using the Owner's address.
+  ('33333333-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@t.test', now(), '{"provider":"email","providers":["email"]}'),
   -- A Google login whose email is not confirmed yet.
-  ('33333333-0000-0000-0000-000000000006', 'authenticated', 'authenticated', 'pending@t.test', null, '{"provider":"google","providers":["google"]}'),
-  -- A Google login that exists before the person is invited.
-  ('33333333-0000-0000-0000-000000000007', 'authenticated', 'authenticated', 'early@t.test', now(), '{"provider":"google","providers":["google"]}'),
-  -- A POS device's machine login.
-  ('33333333-0000-0000-0000-000000000008', 'authenticated', 'authenticated', 'device-tb1-t01@devices.internal', now(), '{"provider":"email","providers":["email"]}');
+  ('33333333-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'owner@t.test.pending', null, '{"provider":"google","providers":["google"]}'),
+  -- A different Google account.
+  ('33333333-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'stranger@t.test', now(), '{"provider":"google","providers":["google"]}');
 
-insert into public.devices (id, branch_id, code, name, auth_user_id) values
-  ('44444444-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000001', 'T01', 'Front counter', '33333333-0000-0000-0000-000000000008'),
-  ('44444444-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000002', 'T01', 'Other branch tablet', null);
+-- The Owner is set up before they ever sign in (case differs on purpose).
+insert into public.store_owner (full_name, email) values ('Test Owner', 'OWNER@t.test');
 
 -- -----------------------------------------------------------------------------
--- Invite linking (E2-4)
+-- Linking the Owner's login
 -- -----------------------------------------------------------------------------
 select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000001'),
-  '33333333-0000-0000-0000-000000000001'::uuid,
-  'A Google sign-in links to the invited staff record with the same email');
+  (select auth_user_id from public.store_owner),
+  null,
+  'An email + password login with the Owner''s address is NOT linked'
+);
+
+-- The real Owner signs in with Google. (auth.users allows one login per email,
+-- so the impostor's email login is removed first.)
+delete from auth.users where id = '33333333-0000-0000-0000-000000000001';
+insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data) values
+  ('33333333-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'owner@t.test', now(), '{"provider":"google","providers":["google"]}');
 
 select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000002'),
+  (select auth_user_id from public.store_owner),
+  '33333333-0000-0000-0000-000000000004'::uuid,
+  'The Owner''s Google login is linked, ignoring letter case'
+);
+
+-- Another Google account signing in later doesn't replace the linked Owner.
+update auth.users set raw_app_meta_data = '{"provider":"google","providers":["google"]}'
+where id = '33333333-0000-0000-0000-000000000003';
+
+select is(
+  (select auth_user_id from public.store_owner),
+  '33333333-0000-0000-0000-000000000004'::uuid,
+  'An already-linked Owner keeps their login'
+);
+
+-- Changing the Owner's email unlinks the old login and links a matching Google login, if any.
+update public.store_owner set email = 'stranger@t.test';
+select is(
+  (select auth_user_id from public.store_owner),
+  '33333333-0000-0000-0000-000000000003'::uuid,
+  'Changing the Owner email links the existing Google login for the new email'
+);
+
+update public.store_owner set email = 'owner@t.test.pending';
+select is(
+  (select auth_user_id from public.store_owner),
+  null,
+  'An unconfirmed Google login is NOT linked'
+);
+
+-- It's confirmed later: now it links.
+update auth.users set email_confirmed_at = now() where id = '33333333-0000-0000-0000-000000000002';
+select is(
+  (select auth_user_id from public.store_owner),
   '33333333-0000-0000-0000-000000000002'::uuid,
-  'Email matching ignores upper/lower case');
+  'The Google login is linked once its email is confirmed'
+);
 
-select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000005'),
-  null,
-  'An email + password sign-up does NOT take over an invited staff record');
-
-select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000006'),
-  null,
-  'A Google login with an unconfirmed email is not linked yet');
-
-update auth.users set email_confirmed_at = now() where id = '33333333-0000-0000-0000-000000000006';
-select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000006'),
-  '33333333-0000-0000-0000-000000000006'::uuid,
-  'It is linked as soon as the email is confirmed');
-
-insert into public.staff_members (id, full_name, email) values
-  ('22222222-0000-0000-0000-000000000007', 'Early Bird', 'early@t.test');
-select is(
-  (select auth_user_id from public.staff_members where id = '22222222-0000-0000-0000-000000000007'),
-  '33333333-0000-0000-0000-000000000007'::uuid,
-  'Inviting someone who already signed in with Google links them immediately');
+-- Back to the real Owner for the access tests.
+update public.store_owner set email = 'owner@t.test', auth_user_id = '33333333-0000-0000-0000-000000000004';
 
 -- -----------------------------------------------------------------------------
--- Owner
+-- As the Owner
 -- -----------------------------------------------------------------------------
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000004","role":"authenticated"}', true);
 
-select is(
-  (select count(*) from public.branches where code in ('TB1', 'TB2')), 2::bigint,
-  'Owner sees every branch');
-select is(
-  (select (public.my_access() ->> 'isOwner')::boolean), true,
-  'my_access() tells the Owner they are the Owner');
-select lives_ok(
-  $$ update public.branches set name = 'Renamed by owner' where code = 'TB2' $$,
-  'Owner can edit branches');
+select ok(app.is_store_owner(), 'The Owner passes app.is_store_owner()');
+select is(public.my_access() ->> 'fullName', 'Test Owner', 'my_access() returns the Owner''s name');
+select is(public.my_access() ->> 'email', 'owner@t.test', 'my_access() returns the Owner''s email');
+select is((select count(*) from public.store_owner)::int, 1, 'The Owner can read their own record');
+select is((select count(*) from public.store_settings)::int, 1, 'The Owner can read the store settings');
 
--- -----------------------------------------------------------------------------
--- Manager of TB1
--- -----------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000002","role":"authenticated"}', true);
+update public.store_settings set tax_rate_thousandths = 12000, name = 'Renamed Store';
+select is(
+  (select tax_rate_thousandths from public.store_settings),
+  12000,
+  'The Owner can change the tax rate'
+);
 
-select is(
-  (select array_agg(code) from public.branches where code in ('TB1', 'TB2')), array['TB1'],
-  'Manager sees only the branch they work in');
-select is(
-  (select jsonb_array_length(public.my_access() -> 'roles')), 1,
-  'my_access() lists the manager''s one branch role');
-select is(
-  (select count(*) from public.devices where branch_id in ('11111111-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000002')),
-  1::bigint,
-  'Manager sees devices in their branch only');
-
-update public.branches set name = 'Hacked' where code = 'TB1';
-select lives_ok(
-  $$ insert into public.staff_branch_roles (staff_id, branch_id, role)
-     values ('22222222-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000001', 'cashier') $$,
-  'Manager can give someone a role in their own branch');
 select throws_ok(
-  $$ insert into public.staff_branch_roles (staff_id, branch_id, role)
-     values ('22222222-0000-0000-0000-000000000005', '11111111-0000-0000-0000-000000000002', 'cashier') $$,
-  '42501', null,
-  'Manager cannot give roles in another branch');
-select lives_ok(
-  $$ insert into public.staff_members (full_name, email) values ('New Hire', 'newhire@t.test') $$,
-  'Manager can invite a new person');
-select throws_ok(
-  $$ insert into public.staff_members (full_name, email, is_owner) values ('Sneaky', 'sneaky@t.test', true) $$,
-  '42501', null,
-  'Manager cannot create an Owner');
-select throws_ok(
-  $$ update public.staff_members set auth_user_id = null where id = '22222222-0000-0000-0000-000000000003' $$,
-  '42501', null,
-  'Nobody can change which login a staff record is linked to');
-select is(
-  (select count(*) from public.staff_members where id::text like '22222222-%'),
-  4::bigint,
-  'Manager sees staff in their branch (self, clerk, cashier, late joiner) and nobody else');
+  $$ update public.store_settings set tax_rate_thousandths = 150000 $$,
+  '23514', null,
+  'A tax rate above 100% is rejected'
+);
 
-update public.staff_members set is_active = false where id = '22222222-0000-0000-0000-000000000007';
 select throws_ok(
-  $$ truncate public.staff_branch_roles $$,
+  $$ update public.store_owner set email = 'someone@else.test' $$,
   '42501', null,
-  'App users can never TRUNCATE (it would skip row-level security)');
+  'The Owner can''t change the Owner record from the app'
+);
+
+select throws_ok(
+  $$ insert into public.store_settings default values $$,
+  '42501', null,
+  'Nobody can add a second settings row'
+);
+
+select throws_ok(
+  $$ delete from public.store_settings $$,
+  '42501', null,
+  'Nobody can delete the settings row'
+);
+
+select throws_ok(
+  $$ truncate public.store_settings $$,
+  '42501', null,
+  'TRUNCATE is not allowed (it would bypass row-level security)'
+);
 
 reset role;
-select is(
-  (select name from public.branches where code = 'TB1'), 'Test Branch One',
-  'Manager''s attempt to rename a branch changed nothing');
-select is(
-  (select is_active from public.staff_members where id = '22222222-0000-0000-0000-000000000007'), true,
-  'Manager cannot deactivate someone outside their branches');
 
 -- -----------------------------------------------------------------------------
--- Inventory Clerk in TB1 and TB2
+-- As someone else who signed in with Google
 -- -----------------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000003","role":"authenticated"}', true);
 
-select is(
-  (select count(*) from public.branches where code in ('TB1', 'TB2')), 2::bigint,
-  'Clerk sees both branches they work in');
-select is(
-  (select count(*) from public.devices where branch_id in ('11111111-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000002')),
-  0::bigint,
-  'Clerk cannot see devices');
-select is(
-  (select count(*) from public.staff_members where id::text like '22222222-%'), 1::bigint,
-  'Clerk sees only their own staff record');
+select ok(not app.is_store_owner(), 'Another Google account is NOT the Owner');
+select is(public.my_access(), null, 'my_access() returns NULL for anyone but the Owner');
+select is((select count(*) from public.store_owner)::int, 0, 'Others can''t see the Owner record');
+select is((select count(*) from public.store_settings)::int, 0, 'Others can''t see the store settings');
 
--- -----------------------------------------------------------------------------
--- Signed in with Google, but never invited
--- -----------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000004","role":"authenticated"}', true);
+update public.store_settings set name = 'Hacked';
+reset role;
+select is((select name from public.store_settings), 'Renamed Store', 'Others can''t change the store settings');
 
-select is(public.my_access(), null, 'my_access() is empty for someone who was never invited');
-select is(
-  (select count(*) from public.branches where code in ('TB1', 'TB2')), 0::bigint,
-  'An uninvited login sees no branches');
-select is(
-  (select count(*) from public.staff_members), 0::bigint,
-  'An uninvited login sees no staff');
-
--- -----------------------------------------------------------------------------
--- POS device in TB1
--- -----------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000008","role":"authenticated"}', true);
-
-select is(
-  (select array_agg(code) from public.branches where code in ('TB1', 'TB2')), array['TB1'],
-  'A device sees only its own branch');
-select is(
-  (select array_agg(id) from public.devices),
-  array['44444444-0000-0000-0000-000000000001'::uuid],
-  'A device sees only itself');
 select throws_ok(
-  $$ update public.devices set is_active = true where code = 'T01' $$,
+  $$ set local role authenticated;
+     select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000003","role":"authenticated"}', true);
+     insert into public.store_owner (full_name, email) values ('Me', 'stranger@t.test') $$,
   '42501', null,
-  'A device cannot edit device records');
+  'Nobody can make themselves the Owner'
+);
+reset role;
 
 -- -----------------------------------------------------------------------------
--- Deactivated staff and signed-out visitors
+-- Signed out
 -- -----------------------------------------------------------------------------
-reset role;
-update public.staff_members set is_active = false where id = '22222222-0000-0000-0000-000000000002';
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"33333333-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is(
-  (select count(*) from public.branches where code in ('TB1', 'TB2')), 0::bigint,
-  'A deactivated manager loses access immediately');
-
-reset role;
 set local role anon;
 select throws_ok(
-  $$ select * from public.branches $$,
+  $$ select * from public.store_settings $$,
   '42501', null,
-  'Signed-out visitors cannot read branches at all');
-
+  'Signed-out visitors can''t read the store settings'
+);
 reset role;
+
 select * from finish();
 rollback;

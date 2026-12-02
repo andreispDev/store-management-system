@@ -1,20 +1,24 @@
-import type { StaffAccess } from '@sms/shared';
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { supabase } from '../../lib/supabase';
 import { parseAccess } from './accessSchema';
-import { AuthContext, type AuthContextValue, type AuthState } from './AuthContext';
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthState,
+  type OwnerAccess,
+} from './AuthContext';
 
-/** The database's answer to "what can this user access?", remembered per user. */
+/** The database's answer to "is this login the store's Owner?", remembered per user. */
 interface AccessResult {
   userId: string;
-  access: StaffAccess | null;
+  access: OwnerAccess | null;
 }
 
 /**
- * Keeps track of who is signed in and what they can access, and provides
- * sign-in and sign-out actions to the whole app.
+ * Keeps track of who is signed in and whether they're the store's Owner, and
+ * provides sign-in and sign-out actions to the whole app.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   // undefined = still checking for a saved session.
@@ -30,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // 2. When the signed-in user changes, ask the database what they can access.
+  // 2. When the signed-in user changes, ask the database whether they're the Owner.
   //    Kept separate from step 1: Supabase advises against queries inside onAuthStateChange.
   const userId = session?.user.id;
   useEffect(() => {

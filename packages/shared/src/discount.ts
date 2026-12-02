@@ -46,29 +46,3 @@ export function calculateDiscount(baseMinor: number, discount: Discount | undefi
   assertNonNegativeMinor(discount.amountMinor, 'discount.amountMinor');
   return Math.min(discount.amountMinor, baseMinor);
 }
-
-/**
- * Checks whether a discount is big enough to need a manager's PIN.
- *
- * The limit comes from Business settings (`max_discount_pct_without_approval`).
- *
- * @param discountMinor - The discount being given, in minor units.
- * @param baseMinor - The amount before the discount, in minor units.
- * @param maxPercentWithoutApproval - The largest discount a cashier may give alone, e.g. `10`.
- * @returns `true` if the discount is larger than the allowed percentage.
- *
- * @example
- * needsManagerApproval(1_000, 10_000, 10); // false (exactly 10%)
- * needsManagerApproval(1_001, 10_000, 10); // true
- */
-export function needsManagerApproval(
-  discountMinor: number,
-  baseMinor: number,
-  maxPercentWithoutApproval: number,
-): boolean {
-  assertNonNegativeMinor(discountMinor, 'discountMinor');
-  assertNonNegativeMinor(baseMinor, 'baseMinor');
-  const limit = percentToThousandths(maxPercentWithoutApproval);
-  // Compare discount / base > limit / 100% without dividing (avoids rounding).
-  return discountMinor * ONE_HUNDRED_PERCENT > baseMinor * limit;
-}
