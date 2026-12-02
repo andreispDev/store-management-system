@@ -21,6 +21,7 @@ No UI, no network code, so it runs anywhere: browser, React Native, Node.js and 
 | `allocate.ts` | `allocateProportionally`                                                                     | Split an amount fairly across lines (sale discount)  |
 | `totals.ts`   | `calculateSaleTotals`, `quantityToThousandths`                                               | Every number on the cart and receipt                 |
 | `store.ts`    | `formatPeso`, `thousandthsToPercent`, `STORE_CURRENCY`, `STORE_LOCALE`, `STORE_TIME_ZONE`    | Fixed store facts: pesos, en-PH, Asia/Manila         |
+| `tingi.ts`    | `toBaseQuantity`, `unitPriceFor`, `packSavingsMinor`, `describeStock`, `formatUnits`         | Selling by pack or by piece; stock in base units     |
 | `change.ts`   | `calculateChangeDue`                                                                         | Cash change                                          |
 | `errors.ts`   | `InvalidAmountError`, `InvalidRateError`, `InvalidQuantityError`, `InsufficientPaymentError` | Specific errors to catch                             |
 
