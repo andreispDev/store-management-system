@@ -54,8 +54,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Starts Postgres + Auth in Docker and applies every migration and the seed.
+      # Google sign-in is enabled in config.jsonc; CI needs placeholder values, not real ones.
       - name: Start local Supabase
         run: pnpm db:start
+        env:
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci-placeholder
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci-placeholder
 
       # pgTAP tests in supabase/tests: row-level security, triggers, functions.
       - name: Run database tests

@@ -381,10 +381,10 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
-      // Google single sign-on for staff (epic E2-1). Turn on once the Google OAuth client exists,
-      // with the client ID and secret in supabase/.env (never committed).
+      // Google single sign-on for staff (epic E2-1). The client ID and secret come from
+      // supabase/.env (never committed). Setup steps: docs/setup/google-sign-in.md
       "google": {
-        "enabled": false,
+        "enabled": true,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
         "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
         "redirect_uri": "",
