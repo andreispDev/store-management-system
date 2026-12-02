@@ -24,6 +24,14 @@ export {
   THOUSANDTHS_PER_PERCENT,
   type FormatMoneyOptions,
 } from './money';
+export {
+  canUseAdminWeb,
+  hasPermission,
+  type BranchRole,
+  type Permission,
+  type StaffAccess,
+  type StaffRole,
+} from './permissions';
 export { calculateTax, type TaxBreakdown } from './tax';
 export {
   calculateSaleTotals,

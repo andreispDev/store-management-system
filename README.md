@@ -20,6 +20,19 @@ pnpm --filter @sms/web dev      # Admin Web dev server
 pnpm --filter @sms/mobile dev   # POS app (Expo)
 ```
 
+### Local database
+
+Needs **Docker Desktop** running.
+
+```sh
+pnpm db:start   # start local Supabase (Postgres + Auth), apply migrations and seed data
+pnpm db:test    # run the database tests (access rules, triggers)
+pnpm db:reset   # wipe and rebuild the local database from migrations + seed
+pnpm db:stop    # stop it
+```
+
+To sign in to the Admin Web locally before Google sign-in is set up, copy `apps/web/.env.example` to `apps/web/.env.local`, fill in the values `pnpm db:start` prints, and set `VITE_ENABLE_DEV_LOGIN=true`. The test logins are listed at the top of `supabase/seed.sql`.
+
 | Folder            | What it is                                                                |
 | ----------------- | ------------------------------------------------------------------------- |
 | `apps/web`        | Admin Web (React + Vite)                                                  |
