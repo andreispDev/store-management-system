@@ -1,6 +1,6 @@
 # Store Management System
 
-A store management system with an **offline-first POS terminal**, for one business with many branches.
+A simple store management system with an **offline-first POS**, for one small store (a sari-sari store or any mini store) run by its Owner from a phone and/or a desktop.
 
 - **Admin Web:** React + TypeScript. Manage products, stock, staff, devices, reports and settings.
 - **POS app:** React Native + Expo for Android and iPhone. Keeps selling with no internet and syncs when back online.

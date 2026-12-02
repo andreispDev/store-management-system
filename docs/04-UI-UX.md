@@ -1,18 +1,19 @@
 # 04 — UI and UX Plan
 
-> Two apps, one design language. The Admin Web is for **reading and managing**; the POS is for **speed under pressure**.
+> Two apps, one design language, one user. The **phone app** is for **selling fast at the counter** with one hand; the **web app** is for **setting up and reading** on a bigger screen, and can sell too.
 
 ---
 
 ## 1. UX principles
 
-1. **The cashier is never blocked.** No spinner stops a sale. Offline, sync errors and slow networks all happen in the background.
-2. **Big, obvious, forgiving.** POS touch targets are at least 48 dp (primary buttons 56 dp). Every destructive action can be undone or needs confirmation.
-3. **Show the state of the system.** The sync status, branch, cashier and shift are always visible on the POS.
-4. **Numbers first.** Prices, totals and change use large tabular figures.
-5. **No scanner, so search must be great.** Instant local search, category tabs, favorites and recent items.
-6. **Same words everywhere.** "Sale", "Refund", "Shift" mean the same thing on web and mobile (glossary in section 9).
-7. **Accessible by default.** WCAG 2.1 AA contrast, full keyboard support on web, screen-reader labels on every icon button.
+1. **Selling is never blocked.** No spinner stops a sale. Offline, sync errors and slow mobile data all happen in the background.
+2. **One hand, one phone.** The phone app is portrait-first; the main buttons sit in thumb reach at the bottom. Touch targets are at least 48 dp (primary buttons 56 dp).
+3. **How a sari-sari store sells.** Tingi (pack or piece) and utang are one tap away, not buried in menus.
+4. **Show the state of the system.** The sync status is always visible on the phone.
+5. **Numbers first.** Prices, totals and change use large tabular figures in pesos (`₱1,234.50`).
+6. **No scanner, so finding items must be great.** Instant local search, favorites, categories and recently sold items.
+7. **Simple words.** "Sell", "Stock in", "Utang", "Paid" mean the same thing on phone and web (glossary in section 9). Text lives in one place so Filipino/Taglish can be added.
+8. **Accessible by default.** WCAG 2.1 AA contrast, full keyboard support on web, screen-reader labels on every icon button, readable on a cheap phone in bright daylight.
 
 ---
 
@@ -22,30 +23,30 @@ Shared by Tailwind (web) and NativeWind (mobile).
 
 ### Colors
 
-| Token        | Light     | Dark      | Used for               |
-| ------------ | --------- | --------- | ---------------------- |
-| `bg`         | `#F7F8FA` | `#0F1115` | Page background        |
-| `surface`    | `#FFFFFF` | `#181B21` | Cards, panels          |
-| `border`     | `#E3E6EB` | `#2A2F38` | Dividers, inputs       |
-| `text`       | `#14171C` | `#F2F4F7` | Body text              |
-| `text-muted` | `#5B6372` | `#A0A8B5` | Labels, hints          |
-| `primary`    | `#2563EB` | `#5B8DEF` | Main actions, links    |
-| `success`    | `#15803D` | `#3FB66B` | Paid, synced, in stock |
-| `warning`    | `#B45309` | `#E3A33B` | Low stock, offline     |
-| `danger`     | `#B91C1C` | `#EF5B5B` | Refund, void, errors   |
+| Token        | Light     | Dark      | Used for                      |
+| ------------ | --------- | --------- | ----------------------------- |
+| `bg`         | `#F7F8FA` | `#0F1115` | Page background               |
+| `surface`    | `#FFFFFF` | `#181B21` | Cards, panels                 |
+| `border`     | `#E3E6EB` | `#2A2F38` | Dividers, inputs              |
+| `text`       | `#14171C` | `#F2F4F7` | Body text                     |
+| `text-muted` | `#5B6372` | `#A0A8B5` | Labels, hints                 |
+| `primary`    | `#2563EB` | `#5B8DEF` | Main actions, links           |
+| `success`    | `#15803D` | `#3FB66B` | Paid, synced, in stock        |
+| `warning`    | `#B45309` | `#E3A33B` | Low stock, offline, utang due |
+| `danger`     | `#B91C1C` | `#EF5B5B` | Refund, void, errors          |
 
 All text and background pairs must pass 4.5:1 contrast. The hex values are a starting point, so check every pair in both themes before locking them in.
 
 ### Typography
 
 - **Font:** Inter, bundled for offline use. Tabular numbers (`font-variant-numeric: tabular-nums`) for all money.
-- **Scale:** 12 / 14 / 16 (body) / 20 / 24 / 32 / 40 (POS total).
+- **Scale:** 12 / 14 / 16 (body) / 20 / 24 / 32 / 40 (sale total and change).
 
 ### Spacing and shape
 
 - 4 px base grid: 4, 8, 12, 16, 24, 32, 48.
 - Radius: 8 px for inputs and buttons, 12 px for cards, 16 px for sheets.
-- Elevation: one shadow level for cards, one for dialogs.
+- Elevation: one shadow level for cards, one for sheets and dialogs.
 
 ---
 
@@ -54,261 +55,251 @@ All text and background pairs must pass 4.5:1 contrast. The hex values are a sta
 - **Web:** `@iconify/react` with the Solar collection **bundled locally** (`@iconify-json/solar`), so no icons are fetched at runtime.
 - **Mobile:** Solar SVGs compiled into the app (via `react-native-svg`), so icons work offline.
 - **One wrapper** in `packages/icons`: `<Icon name="cart" />` maps app names to Solar names, so screens never hard-code icon IDs.
-- **Style:** `linear` by default; `bold` for the active nav item and selected states.
+- **Style:** `linear` by default; `bold` for the active tab and selected states.
 
 | App name        | Solar icon (confirm exact names on the Solar icon set page) |
 | --------------- | ----------------------------------------------------------- |
-| dashboard       | `solar:widget-linear`                                       |
-| pos / sale      | `solar:cart-large-linear`                                   |
+| home            | `solar:home-2-linear`                                       |
+| sell            | `solar:cart-large-linear`                                   |
 | products        | `solar:box-linear`                                          |
-| inventory       | `solar:clipboard-list-linear`                               |
-| transfer        | `solar:transfer-horizontal-linear`                          |
-| purchasing      | `solar:delivery-linear`                                     |
+| stock           | `solar:clipboard-list-linear`                               |
+| stock in        | `solar:box-minimalistic-linear`                             |
+| low stock       | `solar:danger-triangle-linear`                              |
+| utang           | `solar:notebook-linear`                                     |
+| customer        | `solar:user-rounded-linear`                                 |
 | reports         | `solar:chart-linear`                                        |
-| customers       | `solar:users-group-rounded-linear`                          |
-| staff           | `solar:shield-user-linear`                                  |
-| branches        | `solar:shop-linear`                                         |
-| devices         | `solar:tablet-linear`                                       |
 | receipt         | `solar:bill-list-linear`                                    |
-| print           | `solar:printer-linear`                                      |
+| share           | `solar:share-linear`                                        |
 | cash            | `solar:wad-of-money-linear`                                 |
-| card            | `solar:card-linear`                                         |
 | e-wallet        | `solar:wallet-linear`                                       |
+| senior / PWD    | `solar:accessibility-linear`                                |
 | refund          | `solar:undo-left-linear`                                    |
 | search          | `solar:magnifer-linear`                                     |
 | favorite        | `solar:star-linear`                                         |
 | online / synced | `solar:cloud-check-linear`                                  |
 | offline         | `solar:cloud-cross-linear`                                  |
 | syncing         | `solar:refresh-linear`                                      |
-| warning         | `solar:danger-triangle-linear`                              |
-| lock            | `solar:lock-keyhole-linear`                                 |
-| alerts          | `solar:bell-linear`                                         |
-| audit log       | `solar:history-linear`                                      |
+| history         | `solar:history-linear`                                      |
 | settings        | `solar:settings-linear`                                     |
 | sign out        | `solar:logout-2-linear`                                     |
 
 ---
 
-## 4. Admin Web
+## 4. Phone app
 
 ### 4.1 Layout
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ [Logo] Store name     [Branch: All branches ▾]   🔔  [Avatar ▾] │  ← top bar
-├──────────────┬───────────────────────────────────────────────────┤
-│ Dashboard    │                                                   │
-│ Sales        │   Page title                     [Primary action] │
-│ Products     │   ─────────────────────────────────────────────   │
-│ Inventory    │   Filters / tabs                                  │
-│ Purchasing   │                                                   │
-│ Customers    │   Content (table, form or charts)                 │
-│ Reports      │                                                   │
-│ ──────────── │                                                   │
-│ Staff        │                                                   │
-│ Branches     │                                                   │
-│ Devices      │                                                   │
-│ Audit log    │                                                   │
-│ Settings     │                                                   │
-└──────────────┴───────────────────────────────────────────────────┘
-```
-
-- The **branch switcher** filters every page. The choice is remembered per user.
-- Nav items are hidden when the role has no access (see the permission matrix in [02-ARCHITECTURE.md](02-ARCHITECTURE.md#44-permission-matrix)).
-- Below 1024 px the sidebar collapses to icons; below 768 px it becomes a drawer.
-
-### 4.2 Sitemap
-
-| Section    | Pages                                                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Sign in    | Continue with Google · No access · Signed out                                                                                     |
-| Dashboard  | KPIs, sales trend, top products, low stock, device status, open shifts                                                            |
-| Sales      | List (filters: date, branch, cashier, payment, status, needs review) · Sale detail (items, payments, refunds, receipt preview)    |
-| Products   | List · Create/edit · Categories · Tax rates · CSV import/export · Price history                                                   |
-| Inventory  | Stock levels · Movement ledger · Adjust stock · Stock counts · Transfers                                                          |
-| Purchasing | Suppliers · Purchase orders · Receive goods                                                                                       |
-| Customers  | List · Detail with history                                                                                                        |
-| Reports    | Sales, Products, Categories, Cashiers, Payments, Hourly heatmap, Inventory valuation, Refunds & voids, Tax · each with CSV export |
-| Staff      | List · Invite · Edit roles per branch · Set/reset PIN · Deactivate                                                                |
-| Branches   | List · Create/edit                                                                                                                |
-| Devices    | List with sync health · Register instructions · Deactivate                                                                        |
-| Audit log  | Filterable, read-only                                                                                                             |
-| Settings   | Business profile · Receipt template (live preview) · Payment methods · Discount rules · POS behavior · Theme                      |
-
-### 4.3 Dashboard wireframe
+Portrait, with a bottom tab bar:
 
 ```
-┌ Revenue today ┐┌ Transactions ┐┌ Avg. basket ┐┌ Items sold ┐
-│  ₱48,210      ││  312         ││  ₱154.52    ││  1,044     │
-│  ▲ 8% vs last ││  ▲ 3%        ││  ▲ 5%       ││  ▼ 2%      │
-└───────────────┘└──────────────┘└─────────────┘└────────────┘
-┌ Sales trend (7d | 30d | 90d) ─────────────┐┌ Top products ────────┐
-│   line chart, one line per branch         ││ 1. Coke 1.5L   ₱6,200│
-│                                           ││ 2. ...               │
-└───────────────────────────────────────────┘└──────────────────────┘
-┌ Low stock ───────────────┐┌ Devices ──────────────────────────────┐
-│ Rice 5kg   B01   3 left  ││ B01-T01  ● Synced 1 min ago           │
-│ ...          [View all]  ││ B02-T01  ● Offline · 14 sales queued  │
-└──────────────────────────┘└───────────────────────────────────────┘
+┌───────────────────────────────┐
+│ Tindahan ni Aling Rosa  ● Online│  ← store name + sync pill
+├───────────────────────────────┤
+│ [🔍 Search item            ]  │
+│ [★ Fav][Drinks][Snacks][Yosi] │
+│ ┌─────────┐┌─────────┐        │
+│ │Coke mismo││Kopiko   │        │
+│ │ ₱20.00  ││ ₱8 / ₱90│  ← piece / pack
+│ └─────────┘└─────────┘        │
+│ ┌─────────┐┌─────────┐        │
+│ │Marlboro ││Lucky Me │        │
+│ │₱10 / ₱180││ ₱15.00 │        │
+│ └─────────┘└─────────┘        │
+├───────────────────────────────┤
+│  3 items           ₱56.00  [ Bayad → ] │ ← cart bar, tap to expand
+├───────────────────────────────┤
+│ Sell   Utang   Stock   Home  ⋯ │ ← tab bar
+└───────────────────────────────┘
 ```
 
-### 4.4 Web patterns
+- Tapping a product adds **one piece**. Products with a pack show two buttons on their tile: **piece** and **pack**.
+- The cart bar expands into a bottom sheet to change quantities or remove items.
+- `⋯ More` holds Reports, Sales history, Products, Settings and Sign out.
 
-- **Tables:** sortable, paginated on the server, sticky header, row click opens detail, filter state kept in the URL (so it can be shared and bookmarked).
+### 4.2 Screen list
+
+| #   | Screen            | Notes                                                                                                                                                                              |
+| --- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Welcome           | "Continue with Google"; "You don't have access" for any account that isn't the Owner                                                                                               |
+| 2   | **Sell** (main)   | Layout above                                                                                                                                                                       |
+| 3   | Cart sheet        | Quantities, piece/pack switch, item discount, remove                                                                                                                               |
+| 4   | **Payment**       | Amount due; Cash (keypad with quick amounts: exact, ₱50, ₱100, ₱200, ₱500, ₱1000), GCash, Maya (reference), **Utang** (pick or add customer), or a mix; Senior/PWD discount button |
+| 5   | Senior/PWD sheet  | Senior or PWD, ID number, name; shows the discount and VAT removed before confirming                                                                                               |
+| 6   | **Sale complete** | Big "Sukli: ₱44.00"; receipt preview; **Share receipt** · New sale (auto-advance after 10 s)                                                                                       |
+| 7   | **Utang list**    | Customers sorted by balance or oldest unpaid; total owed at the top; search                                                                                                        |
+| 8   | Utang customer    | Balance, history (what they took, what they paid), **Record payment**, share statement                                                                                             |
+| 9   | **Stock**         | Low-stock list first ("Bibilhin"), then all products with quantity; share list                                                                                                     |
+| 10  | Stock in          | Pick product, quantity in packs or pieces, optional new cost, optional note ("Puregold")                                                                                           |
+| 11  | Correct stock     | Pick product, new count or change, reason (expired, damaged, lost, own use, count correction)                                                                                      |
+| 12  | **Home**          | Today: sales, profit, number of sales, cash expected, GCash/Maya, utang added and collected; sync status                                                                           |
+| 13  | Sales history     | Last 90 days, search by receipt number or item; open a sale to re-share, void or refund                                                                                            |
+| 14  | Refund / void     | Pick items and quantities, reason, put back in stock toggle                                                                                                                        |
+| 15  | End of day        | Day summary, optional cash count, cash in/out                                                                                                                                      |
+| 16  | Products          | List, add and edit (name, category, piece price, cost, pack size and pack price, reorder level, photo)                                                                             |
+| 17  | Settings          | Store details, tax rate, Senior/PWD rate, payment options, receipt footer, theme, sign out                                                                                         |
+
+### 4.3 Core flow: making a sale
+
+```mermaid
+flowchart TD
+  A[Sell screen] --> B[Add items: tap tile piece or pack / search / favorites]
+  B --> C[Bayad]
+  C --> D{Senior or PWD?}
+  D -- Yes --> E[Enter ID number and name] --> F
+  D -- No --> F[Choose payment: cash, GCash, Maya, utang, or a mix]
+  F --> G{Paid in full?}
+  G -- No --> F
+  G -- Yes --> H[Save sale on the phone<br/>+ queue upload]
+  H --> I[Sale complete: show sukli]
+  I --> J[Share receipt / New sale]
+  J --> A
+```
+
+### 4.4 Sync status pill (always in the header)
+
+| State              | Look                                         | Tap opens                                                      |
+| ------------------ | -------------------------------------------- | -------------------------------------------------------------- |
+| Online, all synced | Green dot + `cloud-check` · "Online"         | Sync details                                                   |
+| Syncing            | Spinning `refresh` · "Syncing 3…"            | Sync details                                                   |
+| Offline            | Amber `cloud-cross` · "Offline · 14 waiting" | "Sales are saved on this phone and will upload automatically." |
+| Error              | Red `danger-triangle` · "2 need attention"   | List of failed items with reason and Retry                     |
+
+### 4.5 Behavior rules
+
+- **Long-press** a cart line to remove it. Swipe-to-delete is avoided because it's easy to trigger by accident.
+- **Haptic feedback** on add-to-cart and payment complete.
+- **Search** matches as you type (local SQLite, under 100 ms) and shows recently sold items first.
+- **Out of stock** shows a warning on the tile but still allows the sale (never block a sale).
+- **Utang over the credit limit** shows a warning with the current balance; the Owner decides.
+- The cart survives the app being closed or the phone locking.
+
+---
+
+## 5. Web app (desktop)
+
+### 5.1 Layout
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ [Logo] Store name                                   [Avatar ▾]│  ← top bar
+├──────────────┬────────────────────────────────────────────────┤
+│ Home         │                                                │
+│ Sell         │   Page title                  [Primary action] │
+│ Sales        │   ──────────────────────────────────────────── │
+│ Products     │   Filters / tabs                               │
+│ Stock        │                                                │
+│ Utang        │   Content (table, form or charts)              │
+│ Reports      │                                                │
+│ ──────────── │                                                │
+│ History      │                                                │
+│ Settings     │                                                │
+└──────────────┴────────────────────────────────────────────────┘
+```
+
+- Below 1024 px the sidebar collapses to icons; below 768 px it becomes a drawer, so the web app also works on a phone browser.
+
+### 5.2 Sitemap
+
+| Section  | Pages                                                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Sign in  | Continue with Google · No access · Signed out                                                                                      |
+| Home     | Today's sales and profit, low stock, utang total and oldest unpaid, 7/30-day trend, best sellers, phone sync                       |
+| Sell     | Product grid with search on the left, cart on the right; same payment and receipt steps as the phone                               |
+| Sales    | List (filters: date, payment method, Senior/PWD, needs review) · Sale detail (items, payments, refunds, receipt)                   |
+| Products | List · Add/edit (incl. tingi) · Categories · CSV import/export · Price history                                                     |
+| Stock    | Stock levels · Low stock · Stock in · Corrections · Movement history                                                               |
+| Utang    | Customers and balances · Customer detail · Record payment · Statement                                                              |
+| Reports  | Sales & profit, Products, Categories, Payments, Utang, Senior/PWD, Refunds & voids, Stock value · CSV export                       |
+| History  | Price changes, voids, refunds, stock corrections, utang adjustments, settings changes                                              |
+| Settings | Store details · Tax · Senior/PWD · Payment options · Receipt (live preview) · Reorder default · Theme · Devices (sign a phone out) |
+
+### 5.3 Home wireframe
+
+```
+┌ Sales today ─┐┌ Profit today ┐┌ Sales count ┐┌ Utang owed ─┐
+│  ₱3,840      ││  ₱720        ││  86         ││  ₱2,150     │
+│  ▲ 8% vs last││  ▲ 5%        ││  ▲ 3%       ││  12 people  │
+└──────────────┘└──────────────┘└─────────────┘└─────────────┘
+┌ Sales trend (7d | 30d) ─────────────────┐┌ Low stock (Bibilhin) ─┐
+│   bar chart, sales and profit per day   ││ Coke mismo   4 left   │
+│                                         ││ Marlboro     1 pack   │
+└─────────────────────────────────────────┘└───────────────────────┘
+┌ Oldest unpaid utang ────────────┐┌ Phone ───────────────────────┐
+│ Mang Ben    ₱560   21 days      ││ P1 ● Synced 2 min ago         │
+└─────────────────────────────────┘└───────────────────────────────┘
+```
+
+### 5.4 Web patterns
+
+- **Tables:** sortable, paginated, sticky header, row click opens detail, filter state kept in the URL.
 - **Forms:** labels above inputs, inline validation on blur, a summary of errors on submit, Save disabled while saving.
 - **Empty states:** say what the page is for and give the next step ("No products yet. Add your first product or import a CSV.").
-- **Destructive actions:** confirm dialog that names the item ("Deactivate device B02-T01? It will stop syncing and erase its local data next time it connects.").
+- **Destructive actions:** a confirm dialog that names the item ("Void receipt P1-000123? Stock and utang will be put back.").
 - **Toasts** for success; **inline banners** for errors that need action.
 
 ---
 
-## 5. POS app (mobile)
+## 6. Receipt (softcopy)
 
-### 5.1 Layouts
-
-**Tablet, landscape (primary):**
+Rendered from one data model to an **image** (share on the phone), a **PDF** (share or download) and an **HTML preview** in settings. Sized like a narrow receipt so it reads well in Messenger or Viber.
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│ B01 · Front counter   Cashier: Ana   Shift #42   ● Online   🔒  │
-├───────────────────────────────────────────┬──────────────────────┤
-│ [🔍 Search name or SKU            ]       │ Current sale         │
-│ [★ Favorites][Drinks][Snacks][Rice][...]  │ Coke 1.5L   ×2  130  │
-│ ┌──────┐┌──────┐┌──────┐┌──────┐          │ Rice 5kg    ×1  310  │
-│ │ img  ││ img  ││ img  ││ img  │          │ ...                  │
-│ │Coke  ││Sprite││Chips ││Bread │          │──────────────────────│
-│ │ 65.00││ 60.00││ 35.00││ 55.00│          │ Subtotal       440.00│
-│ └──────┘└──────┘└──────┘└──────┘          │ Discount        -0.00│
-│ ┌──────┐┌──────┐ ...                      │ Tax (incl.)     47.14│
-│                                           │ TOTAL         ₱440.00│
-│                                           │ [Hold] [Discount]    │
-│                                           │ [      CHARGE      ] │
-└───────────────────────────────────────────┴──────────────────────┘
-```
-
-**Phone, portrait:** product grid fills the screen; the cart is a **bottom sheet** showing item count and total, which expands on tap. Charge button always visible.
-
-### 5.2 Screen list
-
-| #   | Screen                      | Notes                                                                                                       |
-| --- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 1   | Welcome / device setup      | Only on a new or wiped device: "Manager: sign in with Google to set up this device"                         |
-| 2   | Choose branch & name device | Manager picks branch, enters device name                                                                    |
-| 3   | **PIN lock**                | Grid of cashier names (from branch staff) → 4–6 digit keypad                                                |
-| 4   | Open shift                  | Enter starting cash; skip if a shift is already open on this device                                         |
-| 5   | **Sell** (main)             | Layout above                                                                                                |
-| 6   | Product detail sheet        | Quantity stepper, line discount, note                                                                       |
-| 7   | **Payment**                 | Amount due, method tabs, cash keypad with quick-tender buttons (exact, next 50, next 100, …), split payment |
-| 8   | **Sale complete**           | Big "Change: ₱60.00", buttons: Print · Share PDF · New sale (auto-advance after 10 s)                       |
-| 9   | Manager approval            | PIN pad overlay for discounts over the limit, voids, refunds                                                |
-| 10  | Sales history               | Recent sales (30 days, from local DB), search by receipt number                                             |
-| 11  | Sale detail                 | Reprint, share, start refund                                                                                |
-| 12  | Refund                      | Pick items and quantities, reason, restock toggle, manager PIN                                              |
-| 13  | Shift summary               | X-report; pay in / pay out                                                                                  |
-| 14  | Close shift                 | Count cash by denomination, shows expected vs counted, Z-report print                                       |
-| 15  | Sync status                 | Queued items, last sync, "Retry now", items needing attention                                               |
-| 16  | Device settings             | Printer pairing + test print, auto-lock time, about/version                                                 |
-
-### 5.3 Core flow: making a sale
-
-```mermaid
-flowchart TD
-  A[PIN unlock] --> B{Shift open?}
-  B -- No --> C[Open shift: enter float] --> D
-  B -- Yes --> D[Sell screen]
-  D --> E[Add items: tap tile / search / favorites / type SKU]
-  E --> F{Discount over limit?}
-  F -- Yes --> G[Manager PIN] --> H
-  F -- No --> H[Charge]
-  H --> I[Choose payment method(s)]
-  I --> J{Paid in full?}
-  J -- No --> I
-  J -- Yes --> K[Save sale locally<br/>+ queue upload]
-  K --> L[Sale complete: show change]
-  L --> M[Print / Share PDF / Skip]
-  M --> D
-```
-
-### 5.4 Sync status pill (always in the header)
-
-| State              | Look                                        | Tap opens                                                                 |
-| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------- |
-| Online, all synced | Green dot + `cloud-check` · "Online"        | Sync status screen                                                        |
-| Syncing            | Spinning `refresh` · "Syncing 3…"           | Sync status screen                                                        |
-| Offline            | Amber `cloud-cross` · "Offline · 14 queued" | Explains: "Sales are saved on this device and will upload automatically." |
-| Error              | Red `danger-triangle` · "2 need attention"  | List of failed items with reason and Retry                                |
-
-### 5.5 POS behavior rules
-
-- **Auto-lock** after the configured idle time (default 2 min). The cart is kept.
-- **Long-press** a cart line to remove it. Swipe-to-delete is avoided because it's easy to trigger by accident at a busy counter.
-- **Haptic feedback** on add-to-cart and payment complete.
-- **Search** matches name and SKU as you type (local SQLite, under 100 ms) and shows recently sold items first.
-- **Printer offline?** The sale still completes. Show "Printer not connected" with Retry and Share PDF.
-- **Low stock** shows a small badge on the tile; **out of stock** shows a warning but still allows the sale (never block a sale).
-
----
-
-## 6. Receipt layout (58/80 mm)
-
-```
-        [LOGO]
-     STORE NAME
-   Branch name · address
-   Tax ID: 000-000-000
+     TINDAHAN NI ALING ROSA
+   123 Purok 4, Brgy. San Jose
+        0917 000 0000
 --------------------------------
-Receipt: B01-T02-000123
+Receipt: P1-000123
 Date: 2026-12-02 14:32
-Cashier: Ana     Device: T02
 --------------------------------
-Coke 1.5L
-  2 x 65.00              130.00
-Rice 5kg
-  1 x 310.00             310.00
+Marlboro Red (pack)
+  1 x 180.00             180.00
+Kopiko Black (piece)
+  3 x 8.00                24.00
 --------------------------------
-Subtotal                 440.00
-Discount                   0.00
-VAT 12% (incl.)           47.14
-TOTAL                 ₱ 440.00
-Cash                     500.00
-Change                    60.00
+Subtotal                 204.00
+VAT 12% removed          -21.86
+Senior 20% (ID 1234)     -36.43
+TOTAL                  ₱ 145.71
+Cash                     200.00
+Change                    54.29
 --------------------------------
-   Thank you! Footer text
-   Return policy text
+        Salamat po!
+   This is not an official receipt.
 ```
 
-The same data model renders to **ESC/POS** (thermal printer), **PDF** (share sheet) and an **HTML preview** in Admin Web settings.
+Tax and Senior/PWD lines only appear when they apply. The "not an official receipt" line stays until the client confirms their BIR setup (PRD risk 4).
 
 ---
 
 ## 7. Accessibility checklist
 
-- [ ] Every icon-only button has an accessible label ("Remove Coke 1.5L from sale").
-- [ ] Color is never the only signal (sync status has icon + text).
+- [ ] Every icon-only button has an accessible label ("Remove Kopiko Black from sale").
+- [ ] Color is never the only signal (sync status has icon + text; utang due has text).
 - [ ] Focus order and visible focus ring on web; full keyboard use of tables, dialogs and menus.
-- [ ] Dynamic type / font scaling supported up to 200% on mobile without clipping totals.
+- [ ] Font scaling up to 200% on the phone without clipping totals.
 - [ ] Minimum touch target 48 dp; 8 dp spacing between targets.
-- [ ] Money is read correctly by screen readers ("four hundred forty pesos").
+- [ ] Money is read correctly by screen readers ("one hundred forty-nine pesos and thirty-five centavos").
 
 ---
 
 ## 8. Copy and tone
 
-- Short, plain, active: "Sale saved. It'll upload when you're back online."
-- Errors say **what happened and what to do**: "Printer not found. Check it's on and paired, then tap Retry."
-- Never blame the user. Never show raw error codes on the POS (log them to Sentry).
+- Short, plain, friendly: "Sale saved. It'll upload when you're back online."
+- Errors say **what happened and what to do**: "Couldn't share the receipt. Try again, or save it to the phone."
+- Never blame the user. Never show raw error codes (log them to Sentry).
 
 ---
 
 ## 9. Glossary
 
-| Term     | Meaning                                                                     |
-| -------- | --------------------------------------------------------------------------- |
-| Sale     | One completed customer transaction                                          |
-| Void     | Cancel a sale **before** payment completes                                  |
-| Refund   | Return money for part or all of a completed sale                            |
-| Shift    | A cashier's working session on one device, from opening float to cash count |
-| Float    | Starting cash in the drawer                                                 |
-| Variance | Counted cash minus expected cash                                            |
-| Device   | A registered POS tablet or phone                                            |
-| Movement | One row in the stock ledger                                                 |
+| Term     | Meaning                                                     |
+| -------- | ----------------------------------------------------------- |
+| Sale     | One completed customer transaction                          |
+| Tingi    | Selling by the piece from a pack (e.g. one cigarette stick) |
+| Utang    | Goods taken on credit; the customer pays later              |
+| Sukli    | Change given back to the customer                           |
+| Void     | Cancel a whole sale rung up by mistake                      |
+| Refund   | Return money (or reduce utang) for part or all of a sale    |
+| Stock in | Adding stock after a restock trip                           |
+| Device   | A phone or browser where the Owner signed in (`P1`, `W1`)   |
+| Movement | One row in the stock history                                |
