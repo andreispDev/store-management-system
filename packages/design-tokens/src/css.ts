@@ -1,4 +1,5 @@
 import {
+  categoryColors,
   colors,
   controlHeight,
   fontFamily,
@@ -18,6 +19,16 @@ function kebab(name: string): string {
 function colorVars(theme: ColorTheme, indent: string): string {
   return Object.entries(theme)
     .map(([name, value]) => `${indent}--color-${kebab(name)}: ${value};`)
+    .join('\n');
+}
+
+/** `--cat-sky-fg` / `--cat-sky-bg` for every category color in one theme. */
+function categoryVars(theme: 'light' | 'dark', indent: string): string {
+  return Object.entries(categoryColors)
+    .map(
+      ([name, color]) =>
+        `${indent}--cat-${name}-fg: ${color[theme].fg};\n${indent}--cat-${name}-bg: ${color[theme].bg};`,
+    )
     .join('\n');
 }
 
@@ -49,6 +60,7 @@ export function toCss(): string {
 :root {
   color-scheme: light dark;
 ${colorVars(colors.light, '  ')}
+${categoryVars('light', '  ')}
 
 ${scaleVars('space', space)}
 ${scaleVars('radius', radius)}
@@ -74,6 +86,7 @@ ${LIGHT_META} {
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
 ${colorVars(colors.dark, '    ')}
+${categoryVars('dark', '    ')}
     --shadow-sm: none;
     --shadow-md: none;
   }
@@ -83,6 +96,7 @@ ${colorVars(colors.dark, '    ')}
 ${DARK_META} {
   color-scheme: dark;
 ${colorVars(colors.dark, '  ')}
+${categoryVars('dark', '  ')}
   --shadow-sm: none;
   --shadow-md: none;
 }

@@ -4,4 +4,4 @@
  * will use react-native-svg with the same data.
  */
 export { ICONS } from './icons.generated';
-export { ICON_NAMES, type IconName } from './names';
+export { CATEGORY_ICONS, ICON_NAMES, type CategoryIconKey, type IconName } from './names';

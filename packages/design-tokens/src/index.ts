@@ -3,6 +3,7 @@
  * The web app imports `@sms/design-tokens/tokens.css`; code can import the values here.
  */
 export {
+  categoryColors,
   colors,
   controlHeight,
   fontFamily,
@@ -11,6 +12,8 @@ export {
   radius,
   shadow,
   space,
+  type CategoryColor,
+  type CategoryColorKey,
   type ColorTheme,
 } from './tokens';
 export { toCss } from './css';

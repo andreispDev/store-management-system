@@ -111,6 +111,32 @@ export const colors: { light: ColorTheme; dark: ColorTheme } = {
   },
 };
 
+/** One category color: the icon (`fg`) on its tile (`bg`), in each theme. */
+export interface CategoryColor {
+  light: { fg: string; bg: string };
+  dark: { fg: string; bg: string };
+}
+
+/**
+ * Colors for category icons (stored in `categories.color`). The database only accepts
+ * these keys. Every icon passes 3:1 on its tile in both themes (WCAG 1.4.11).
+ */
+export const categoryColors = {
+  orange: { light: { fg: '#ea580c', bg: '#ffedd5' }, dark: { fg: '#fb923c', bg: '#2e1a0c' } },
+  amber: { light: { fg: '#b45309', bg: '#fef3c7' }, dark: { fg: '#fbbf24', bg: '#2c2208' } },
+  lime: { light: { fg: '#4d7c0f', bg: '#ecfccb' }, dark: { fg: '#a3e635', bg: '#1d2a0b' } },
+  green: { light: { fg: '#15803d', bg: '#dcfce7' }, dark: { fg: '#4ade80', bg: '#0f2a19' } },
+  teal: { light: { fg: '#0f766e', bg: '#ccfbf1' }, dark: { fg: '#2dd4bf', bg: '#0b2a27' } },
+  sky: { light: { fg: '#0369a1', bg: '#e0f2fe' }, dark: { fg: '#38bdf8', bg: '#0a2433' } },
+  blue: { light: { fg: '#2563eb', bg: '#dbeafe' }, dark: { fg: '#60a5fa', bg: '#111f3a' } },
+  violet: { light: { fg: '#7c3aed', bg: '#ede9fe' }, dark: { fg: '#a78bfa', bg: '#211a3d' } },
+  pink: { light: { fg: '#db2777', bg: '#fce7f3' }, dark: { fg: '#f472b6', bg: '#33142a' } },
+  red: { light: { fg: '#dc2626', bg: '#fee2e2' }, dark: { fg: '#f87171', bg: '#351414' } },
+  slate: { light: { fg: '#475569', bg: '#e2e8f0' }, dark: { fg: '#94a3b8', bg: '#1e2530' } },
+} as const satisfies Record<string, CategoryColor>;
+
+export type CategoryColorKey = keyof typeof categoryColors;
+
 /** The 4px spacing scale, in pixels. */
 export const space = {
   1: 4,

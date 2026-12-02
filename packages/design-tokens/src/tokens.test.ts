@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { toCss } from './css';
-import { colors, radius, space } from './tokens';
+import { categoryColors, colors, radius, space } from './tokens';
 
 /** WCAG relative luminance of a #rrggbb color. */
 function luminance(hex: string): number {
@@ -74,6 +74,25 @@ describe('contrast (WCAG 2.1 AA)', () => {
       expect(contrast(theme.paperInk, theme.paper)).toBeGreaterThanOrEqual(7);
     });
   }
+});
+
+describe('category colors', () => {
+  for (const [name, color] of Object.entries(categoryColors)) {
+    it(`${name}: the icon is visible on its tile in both themes (3:1)`, () => {
+      expect(contrast(color.light.fg, color.light.bg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(color.dark.fg, color.dark.bg)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it('matches the colors the database accepts', () => {
+    const migration = readFileSync(
+      new URL('../../../supabase/migrations/20261206000100_category_icons.sql', import.meta.url),
+      'utf8',
+    );
+    const allowed = /color in \(([^)]*)\)/.exec(migration)?.[1] ?? '';
+    const sqlKeys = [...allowed.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
+    expect(sqlKeys).toEqual(Object.keys(categoryColors).sort());
+  });
 });
 
 describe('scales', () => {
