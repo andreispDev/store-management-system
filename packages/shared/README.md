@@ -20,6 +20,7 @@ No UI, no network code, so it runs anywhere: browser, React Native, Node.js and 
 | `discount.ts` | `calculateDiscount`                                                                          | Percentage or fixed discounts                        |
 | `allocate.ts` | `allocateProportionally`                                                                     | Split an amount fairly across lines (sale discount)  |
 | `totals.ts`   | `calculateSaleTotals`, `quantityToThousandths`                                               | Every number on the cart and receipt                 |
+| `store.ts`    | `formatPeso`, `thousandthsToPercent`, `STORE_CURRENCY`, `STORE_LOCALE`, `STORE_TIME_ZONE`    | Fixed store facts: pesos, en-PH, Asia/Manila         |
 | `change.ts`   | `calculateChangeDue`                                                                         | Cash change                                          |
 | `errors.ts`   | `InvalidAmountError`, `InvalidRateError`, `InvalidQuantityError`, `InsufficientPaymentError` | Specific errors to catch                             |
 

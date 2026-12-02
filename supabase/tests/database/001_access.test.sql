@@ -10,7 +10,12 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(26);
+
+-- Signed-in users can reach the tables (row-level security then limits rows to the Owner).
+-- Hosted projects don't grant new tables automatically, so migrations must (20261204000100).
+select ok(has_table_privilege('authenticated', 'public.store_owner', 'SELECT'), 'authenticated may select store_owner');
+select ok(has_table_privilege('authenticated', 'public.store_settings', 'SELECT'), 'authenticated may select store_settings');
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (created as the database owner, so RLS does not apply)
