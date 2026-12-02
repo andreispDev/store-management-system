@@ -1,6 +1,6 @@
 # @sms/shared
 
-Business rules used by **both** the Admin Web and the POS app. The database's `record_sale()` repeats the same steps to double-check uploaded sales, so a rule change here must also be made there.
+Business rules used by **both** the web app and the phone app. The database's `record_sale()` repeats the same steps to double-check uploaded sales, so a rule change here must also be made there.
 
 No UI, no network code, so it runs anywhere: browser, React Native, Node.js and tests.
 
@@ -17,7 +17,7 @@ No UI, no network code, so it runs anywhere: browser, React Native, Node.js and 
 | ------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `money.ts`    | `formatMoney`, `parseMoneyInput`, `divideAndRound`, `percentToThousandths`, `assertMinor`…   | Money basics                                         |
 | `tax.ts`      | `calculateTax`                                                                               | Net, tax and gross for inclusive or exclusive prices |
-| `discount.ts` | `calculateDiscount`, `needsManagerApproval`                                                  | Percentage or fixed discounts, approval limit        |
+| `discount.ts` | `calculateDiscount`                                                                          | Percentage or fixed discounts                        |
 | `allocate.ts` | `allocateProportionally`                                                                     | Split an amount fairly across lines (sale discount)  |
 | `totals.ts`   | `calculateSaleTotals`, `quantityToThousandths`                                               | Every number on the cart and receipt                 |
 | `change.ts`   | `calculateChangeDue`                                                                         | Cash change                                          |

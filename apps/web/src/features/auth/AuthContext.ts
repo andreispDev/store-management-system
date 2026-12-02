@@ -1,12 +1,17 @@
-import type { StaffAccess } from '@sms/shared';
 import { createContext, useContext } from 'react';
+
+/** The signed-in Owner, as returned by the database function `my_access()`. */
+export interface OwnerAccess {
+  fullName: string;
+  email: string;
+}
 
 /** Where the person is in the sign-in process. */
 export type AuthState =
   | { status: 'loading' }
   | { status: 'signed-out' }
-  /** Signed in. `access` is null when they are not active, invited staff. */
-  | { status: 'signed-in'; email: string | null; access: StaffAccess | null };
+  /** Signed in. `access` is null when this login isn't the store's Owner. */
+  | { status: 'signed-in'; email: string | null; access: OwnerAccess | null };
 
 /** What the rest of the app can read and do about sign-in. */
 export interface AuthContextValue {

@@ -102,15 +102,15 @@ Then go to [5. Try it](#5-try-it).
 
 ## 5. Try it
 
-1. Start the Admin Web: `pnpm --filter @sms/web dev` and open the address it prints.
+1. Start the web app: `pnpm --filter @sms/web dev` and open the address it prints.
 2. Click **Continue with Google** and pick a test user.
-3. The first time, you'll see **"You don't have access"**. That's correct: nobody has invited you yet.
-4. Invite yourself as Owner. Open the **SQL Editor** (staging: the Supabase dashboard; local: Studio at `http://127.0.0.1:54323`) and run:
+3. The first time, you'll see **"You don't have access"**. That's correct: the store has no Owner yet.
+4. Make yourself the Owner. Open the **SQL Editor** (staging: the Supabase dashboard; local: Studio at `http://127.0.0.1:54323`) and run:
 
    ```sql
-   -- Makes the most recent Google login the Owner. No need to type the email.
-   insert into public.staff_members (full_name, email, is_owner)
-   select coalesce(raw_user_meta_data->>'full_name', email), email, true
+   -- Makes the most recent Google login the store's Owner. No need to type the email.
+   insert into public.store_owner (full_name, email)
+   select coalesce(raw_user_meta_data->>'full_name', email), email
    from auth.users
    where raw_app_meta_data->'providers' ? 'google'
    order by created_at desc
@@ -118,9 +118,9 @@ Then go to [5. Try it](#5-try-it).
    returning full_name, email;
    ```
 
-   Check the row it returns is your account. Because your Google login already exists, the database links it immediately. If it says **"No rows returned"**, the Google login didn't reach this Supabase yet: go back to step 2.
+   Check the row it returns is your account. Because your Google login already exists, the database links it immediately. If it says **"No rows returned"**, the Google login didn't reach this Supabase yet: go back to step 2. If it says the key already exists, the store already has an Owner; to hand it to another Google account, run `update public.store_owner set email = 'their@gmail.com';`.
 
-5. Reload the Admin Web. You now see every section.
+5. Reload the web app. You now see every section.
 
 ## Troubleshooting
 
@@ -129,8 +129,8 @@ Then go to [5. Try it](#5-try-it).
 | `validation_failed`: "Unsupported provider: provider is not enabled" | Google is off in that Supabase. Staging: section 4A, **Save**, reload and check it says Enabled. Local: values missing from `supabase/.env`, then restart. |
 | Google: "Access blocked … Error 400: redirect_uri_mismatch"          | The client lacks that Supabase's exact callback URL (`https`, no trailing slash). Add it under **Authorized redirect URIs**, save, wait ~5 minutes.        |
 | Google: "Access blocked … has not completed the Google verification" | That account isn't a test user. Add it under **Audience → Test users**.                                                                                    |
-| Back on the sign-in page after choosing an account                   | The Admin Web address isn't in Supabase's **Redirect URLs**. Add it (section 4A).                                                                          |
-| "You don't have access" after the invite                             | The invited email differs from the Google account's, or the staff member is deactivated. Check `public.staff_members`.                                     |
+| Back on the sign-in page after choosing an account                   | The web app address isn't in Supabase's **Redirect URLs**. Add it (section 4A).                                                                            |
+| "You don't have access" after step 4                                 | The Owner email differs from the Google account's. Check `public.store_owner`.                                                                             |
 
 ---
 
@@ -143,4 +143,4 @@ Create the production Supabase project the same way (4A) and add to the **same**
 | Authorized JavaScript origins | The Netlify site URL, e.g. `https://<site>.netlify.app` |
 | Authorized redirect URIs      | `https://<project-ref>.supabase.co/auth/v1/callback`    |
 
-Set that project's **Site URL** to the Netlify URL. Then switch the consent screen from **Testing** to **In production** so any invited staff member's Google account can sign in. (Who gets _in_ is still controlled by invitations in the database.)
+Set that project's **Site URL** to the Netlify URL. Then switch the consent screen from **Testing** to **In production** so the Owner's Google account can sign in without being a test user. (Who gets _in_ is still decided by `store_owner` in the database.)

@@ -2,15 +2,15 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { accessWith, FakeAuth, signedIn } from '../test/fakeAuth';
+import { FakeAuth, ownerAccess, signedIn } from '../test/fakeAuth';
 import { AppLayout } from './AppLayout';
 
 afterEach(cleanup);
 
-/** Renders the layout for a person and returns the navigation link labels. */
-function navLabelsFor(access: Parameters<typeof signedIn>[0], path = '/dashboard') {
+/** Renders the layout for the Owner and returns the navigation link labels. */
+function renderLayout(path = '/home') {
   render(
-    <FakeAuth state={signedIn(access)}>
+    <FakeAuth state={signedIn(ownerAccess)}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="*" element={<AppLayout />} />
@@ -24,42 +24,28 @@ function navLabelsFor(access: Parameters<typeof signedIn>[0], path = '/dashboard
     .map((link) => link.textContent);
 }
 
-describe('AppLayout navigation', () => {
-  it('shows the Owner every section', () => {
-    expect(navLabelsFor(accessWith([], true))).toEqual([
-      'Dashboard',
+describe('AppLayout', () => {
+  it('shows the Owner every section of the small-store sitemap', () => {
+    expect(renderLayout()).toEqual([
+      'Home',
+      'Sell',
       'Sales',
       'Products',
-      'Inventory',
-      'Purchasing',
-      'Customers',
+      'Stock',
+      'Utang',
       'Reports',
-      'Staff',
-      'Branches',
-      'Devices',
-      'Audit log',
+      'History',
       'Settings',
     ]);
   });
 
-  it('hides Branches and Settings from managers', () => {
-    const labels = navLabelsFor(accessWith([['B01', 'manager']]));
-    expect(labels).toContain('Staff');
-    expect(labels).not.toContain('Branches');
-    expect(labels).not.toContain('Settings');
-  });
-
-  it('shows inventory clerks only stock-related sections', () => {
-    expect(navLabelsFor(accessWith([['B01', 'inventory_clerk']]))).toEqual([
-      'Products',
-      'Inventory',
-      'Purchasing',
-      'Reports',
-    ]);
+  it("shows the Owner's name in the top bar", () => {
+    renderLayout();
+    expect(screen.getByText('Test Owner')).toBeTruthy();
   });
 
   it('marks the current page for assistive technology', () => {
-    navLabelsFor(accessWith([], true), '/products');
+    renderLayout('/products');
     const current = screen.getByRole('link', { name: 'Products' });
     expect(current.getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Sales' }).getAttribute('aria-current')).toBeNull();

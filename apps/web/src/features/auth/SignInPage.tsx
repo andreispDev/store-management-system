@@ -5,7 +5,7 @@ import { env } from '../../lib/env';
 import { useAuth } from './AuthContext';
 
 /**
- * Sign-in page. Staff sign in with Google only.
+ * Sign-in page. The store's Owner signs in with Google only.
  *
  * In local development (VITE_ENABLE_DEV_LOGIN=true) it also shows an email + password
  * form for the seed users in supabase/seed.sql, so the app can be tried before the
@@ -33,7 +33,7 @@ export function SignInPage() {
   return (
     <main className="centered-page">
       <h1>Store Management System</h1>
-      <p>Sign in with your work Google account.</p>
+      <p>Sign in with the store owner's Google account.</p>
       <button type="button" onClick={() => void handleGoogle()}>
         Continue with Google
       </button>
