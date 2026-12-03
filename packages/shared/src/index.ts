@@ -33,6 +33,19 @@ export {
 } from './store';
 export { calculateTax, type TaxBreakdown } from './tax';
 export {
+  describeStock,
+  formatUnits,
+  packSavingsMinor,
+  pluralizeUnit,
+  PRODUCT_UNITS,
+  toBaseQuantity,
+  unitPriceFor,
+  type Pack,
+  type ProductUnit,
+  type SoldAs,
+  type TingiProduct,
+} from './tingi';
+export {
   calculateSaleTotals,
   quantityToThousandths,
   type SaleLineInput,

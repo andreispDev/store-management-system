@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { Checkbox, TextInput } from '../../components/FormFields';
+import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import { ReceiptPreview } from './ReceiptPreview';
 import { loadStoreSettings, saveStoreSettings } from './settingsApi';
 import {
@@ -12,35 +14,36 @@ import {
   type TextField,
 } from './settingsSchema';
 
-type Errors = Partial<Record<TextField, string>>;
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready' };
 type SaveMessage = { kind: 'saved' | 'failed'; text: string } | null;
+
+/** Field labels, also used when announcing an error. */
+const LABELS: Record<TextField, string> = {
+  name: 'Store name',
+  address: 'Address',
+  contact: 'Contact number',
+  tin: 'TIN',
+  taxRate: 'Tax rate',
+  taxLabel: 'Tax name on receipts',
+  scPwdRate: 'Senior and PWD discount',
+  receiptFooter: 'Receipt footer',
+  defaultReorderLevel: 'Default low-stock level',
+};
 
 /**
  * Settings → store details, tax, Senior/PWD discount, payment options and receipt.
  *
- * Validation follows docs/07-CODING-STANDARDS.md and Modern Web Guidance (forms):
+ * Validation follows Modern Web Guidance (forms) through `useFormErrors`:
  * a field is checked when the Owner leaves it, its error clears as soon as it's fixed,
  * and Save moves focus to the first field that needs fixing.
  */
 export function SettingsPage() {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [values, setValues] = useState<SettingsFormValues | null>(null);
-  const [errors, setErrors] = useState<Errors>({});
-  const [edited, setEdited] = useState<Set<TextField>>(new Set());
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<SaveMessage>(null);
-  const [announcement, setAnnouncement] = useState('');
-  // A new object each time, so the same error text can be announced again.
-  const [pendingAnnouncement, setPendingAnnouncement] = useState<{ text: string } | null>(null);
+  const formErrors = useFormErrors(LABELS);
   const formRef = useRef<HTMLFormElement>(null);
-
-  // Put an error into the live region half a second after the field is left.
-  useEffect(() => {
-    if (!pendingAnnouncement) return;
-    const timer = setTimeout(() => setAnnouncement(`Error: ${pendingAnnouncement.text}`), 500);
-    return () => clearTimeout(timer);
-  }, [pendingAnnouncement]);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,49 +78,27 @@ export function SettingsPage() {
     );
   }
 
-  /** Updates a value. Clears that field's error as soon as the new value is fine. */
   function change<K extends keyof SettingsFormValues>(field: K, value: SettingsFormValues[K]) {
     const next = { ...values!, [field]: value };
     setValues(next);
     setMessage(null);
-    if (isTextField(field)) {
-      setEdited((prev) => new Set(prev).add(field));
-      if (errors[field] && !validateField(field, next)) {
-        setErrors((prev) => ({ ...prev, [field]: undefined }));
-      }
-    }
-  }
-
-  /** Checks a field the Owner has edited, when they leave it. */
-  function leave(field: TextField) {
-    if (!edited.has(field)) return;
-    const error = validateField(field, values!);
-    setErrors((prev) => ({ ...prev, [field]: error ?? undefined }));
-    if (error && error !== errors[field]) announce(`${LABELS[field]}: ${error}`);
-  }
-
-  /** Reads an error out once, a moment later, so it doesn't talk over the next field. */
-  function announce(text: string) {
-    setAnnouncement('');
-    setPendingAnnouncement({ text });
+    if (isTextField(field)) formErrors.changed(field, validateField(field, next));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = validateSettings(values!);
     if (!result.ok) {
-      setErrors(result.errors);
+      formErrors.showAll(result.errors);
       setMessage(null);
-      const first = TEXT_FIELDS.find((field) => result.errors[field]);
-      if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      focusFirstError(formRef.current, TEXT_FIELDS, result.errors);
       return;
     }
-    setErrors({});
+    formErrors.reset();
     setSaving(true);
     try {
       const saved = await saveStoreSettings(result.update);
       setValues(toFormValues(saved));
-      setEdited(new Set());
       setMessage({ kind: 'saved', text: 'Settings saved.' });
     } catch (error) {
       console.error('Could not save settings', error);
@@ -133,9 +114,10 @@ export function SettingsPage() {
   const field = (name: TextField) => ({
     name,
     value: values[name],
-    error: errors[name],
+    error: formErrors.errors[name],
+    maxLength: name in MAX_LENGTH ? MAX_LENGTH[name as keyof typeof MAX_LENGTH] : undefined,
     onChange: (value: string) => change(name, value),
-    onBlur: () => leave(name),
+    onBlur: () => formErrors.left(name, validateField(name, values)),
   });
 
   return (
@@ -251,7 +233,7 @@ export function SettingsPage() {
             <button type="submit" className="primary" disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
             </button>
-            <p role="status" className={message?.kind === 'failed' ? 'save-failed' : 'save-ok'}>
+            <p role="status" className="save-ok">
               {message?.kind === 'saved' ? message.text : ''}
             </p>
             {message?.kind === 'failed' && (
@@ -266,137 +248,12 @@ export function SettingsPage() {
       </div>
 
       <div aria-live="polite" className="visually-hidden">
-        {announcement}
+        {formErrors.announcement}
       </div>
     </section>
   );
 }
 
-/** Field labels, also used when announcing an error. */
-const LABELS: Record<TextField, string> = {
-  name: 'Store name',
-  address: 'Address',
-  contact: 'Contact number',
-  tin: 'TIN',
-  taxRate: 'Tax rate',
-  taxLabel: 'Tax name on receipts',
-  scPwdRate: 'Senior and PWD discount',
-  receiptFooter: 'Receipt footer',
-  defaultReorderLevel: 'Default low-stock level',
-};
-
 function isTextField(field: keyof SettingsFormValues): field is TextField {
   return (TEXT_FIELDS as readonly string[]).includes(field);
-}
-
-interface TextInputProps {
-  name: TextField;
-  label: string;
-  value: string;
-  error: string | undefined;
-  onChange: (value: string) => void;
-  onBlur: () => void;
-  hint?: string;
-  required?: boolean;
-  multiline?: boolean;
-  type?: 'text' | 'tel';
-  inputMode?: 'text' | 'numeric' | 'decimal';
-  autoComplete?: string;
-}
-
-/**
- * A labelled text field with an optional hint above it and an error below it.
- * The error is linked with aria-describedby only while it's shown.
- */
-function TextInput({
-  name,
-  label,
-  value,
-  error,
-  onChange,
-  onBlur,
-  hint,
-  required,
-  multiline,
-  type = 'text',
-  inputMode,
-  autoComplete = 'off',
-}: TextInputProps) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
-  const maxLength = name in MAX_LENGTH ? MAX_LENGTH[name as keyof typeof MAX_LENGTH] : undefined;
-
-  const shared = {
-    id,
-    name,
-    value,
-    required,
-    maxLength,
-    autoComplete,
-    'aria-invalid': Boolean(error),
-    'aria-describedby': describedBy,
-    onBlur,
-  };
-
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </label>
-      {hint && (
-        <span id={hintId} className="hint">
-          {hint}
-        </span>
-      )}
-      {multiline ? (
-        <textarea {...shared} rows={2} onChange={(event) => onChange(event.target.value)} />
-      ) : (
-        <input
-          {...shared}
-          type={type}
-          inputMode={inputMode}
-          enterKeyHint="done"
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-      {error && (
-        <span id={errorId} className="error-msg">
-          <span role="img" aria-label="Error">
-            ⚠
-          </span>{' '}
-          {error}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/** A checkbox with its label right after it. */
-function Checkbox({
-  name,
-  label,
-  checked,
-  onChange,
-}: {
-  name: string;
-  label: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="checkbox-field">
-      <input
-        id={id}
-        name={name}
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <label htmlFor={id}>{label}</label>
-    </div>
-  );
 }

@@ -46,3 +46,29 @@ where id::text like 'a0000000-%';
 -- Only Google logins are linked automatically, so the local email login is linked directly.
 insert into public.store_owner (full_name, email, auth_user_id) values
   ('Rosa Owner', 'owner@example.test', 'a0000000-0000-0000-0000-000000000001');
+
+-- Categories and products ---------------------------------------------------------
+-- Prices are in centavos: 2000 = ₱20.00. Pack fields are tingi (sell a pack or a piece).
+insert into public.categories (id, name, sort_order) values
+  ('c0000000-0000-0000-0000-000000000001', 'Drinks', 1),
+  ('c0000000-0000-0000-0000-000000000002', 'Snacks', 2),
+  ('c0000000-0000-0000-0000-000000000003', 'Canned goods', 3),
+  ('c0000000-0000-0000-0000-000000000004', 'Condiments', 4),
+  ('c0000000-0000-0000-0000-000000000005', 'Household', 5),
+  ('c0000000-0000-0000-0000-000000000006', 'Cigarettes', 6);
+
+insert into public.products
+  (name, category_id, base_unit, price_minor, cost_minor, pack_name, pack_size, pack_price_minor, is_favorite)
+values
+  ('Coke Mismo 290ml',     'c0000000-0000-0000-0000-000000000001', 'bottle', 2000, 1650, null, null, null, true),
+  ('Kopiko Black 3-in-1',  'c0000000-0000-0000-0000-000000000001', 'sachet',  800,  620, 'strip', 10, 7500, true),
+  ('Bear Brand Swak',      'c0000000-0000-0000-0000-000000000001', 'sachet', 1200,  950, null, null, null, false),
+  ('Piattos Cheese 40g',   'c0000000-0000-0000-0000-000000000002', 'piece',  2000, 1600, null, null, null, true),
+  ('Skyflakes Crackers',   'c0000000-0000-0000-0000-000000000002', 'piece',   800,  610, 'pack', 10, 7500, false),
+  ('Lucky Me Pancit Canton', 'c0000000-0000-0000-0000-000000000003', 'piece', 1600, 1280, null, null, null, true),
+  ('Argentina Corned Beef 150g', 'c0000000-0000-0000-0000-000000000003', 'can', 4200, 3600, null, null, null, false),
+  ('Silver Swan Soy Sauce 200ml', 'c0000000-0000-0000-0000-000000000004', 'bottle', 2200, 1800, null, null, null, false),
+  ('Datu Puti Vinegar Sachet', 'c0000000-0000-0000-0000-000000000004', 'sachet', 500, 380, null, null, null, false),
+  ('Surf Powder 65g',      'c0000000-0000-0000-0000-000000000005', 'sachet', 1000,  820, null, null, null, false),
+  ('Safeguard Soap 60g',   'c0000000-0000-0000-0000-000000000005', 'piece',  3500, 2900, null, null, null, false),
+  ('Marlboro Red',         'c0000000-0000-0000-0000-000000000006', 'stick',  1000,  850, 'pack', 20, 18000, true);

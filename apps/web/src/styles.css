@@ -321,3 +321,203 @@ button:disabled {
 .receipt-total {
   font-weight: 700;
 }
+
+/* Links that look like buttons, e.g. "Add product". */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.button.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: light-dark(#ffffff, #0f1115);
+  font-weight: 600;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.page-header h1 {
+  margin-inline-end: auto;
+}
+
+.field select {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid light-dark(#767676, #8a919e);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Money inputs show "₱" in front of the value. */
+.input-with-prefix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input-with-prefix input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.tag {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* Product filters */
+.filters form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.filters .field {
+  margin-block-end: 0;
+}
+
+.filters input[type='search'] {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid light-dark(#767676, #8a919e);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/*
+ * Products table (Modern Web Guidance: responsive-table). Sticky header in a
+ * scrollable region; stacked cards when the table's own container is narrow.
+ */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(70dvh, 48rem);
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.products-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.products-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.products-table :is(th, td) {
+  padding: 0.75rem;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.products-table thead th {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.products-table tbody th {
+  font-weight: 600;
+}
+
+.products-table .number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@container (width < 40rem) {
+  .products-table,
+  .products-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .products-table thead {
+    display: none;
+  }
+
+  .products-table tr {
+    padding-block: 0.5rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .products-table :is(th, td) {
+    padding: 0.25rem 0.75rem;
+    border: 0;
+  }
+
+  .products-table td::before {
+    content: attr(data-label) ': ';
+    color: var(--text-muted);
+  }
+}
+
+/* Categories */
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.inline-form .field {
+  margin-block-end: 0;
+}
+
+.inline-form input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid light-dark(#767676, #8a919e);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.inline-form button {
+  min-block-size: 44px;
+}
+
+.category-list {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 40rem;
+  padding-inline-start: 1.5rem;
+}
+
+.category-list li.inactive input {
+  color: var(--text-muted);
+}
