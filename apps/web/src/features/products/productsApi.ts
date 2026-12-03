@@ -11,14 +11,6 @@ import {
   type ProductWrite,
 } from './productSchema';
 
-/**
- * Database errors the product form can explain to the Owner.
- * 23505 = unique violation (a product or category with that name already exists).
- */
-export function isDuplicateNameError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
-}
-
 /** All products, active and inactive, sorted by name. A small store has a few hundred at most. */
 export async function listProducts(): Promise<Product[]> {
   const { data, error } = await supabase.from('products').select(PRODUCT_COLUMNS).order('name');

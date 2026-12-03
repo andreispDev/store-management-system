@@ -12,13 +12,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 
 import { Checkbox, SelectInput, TextInput } from '../../components/FormFields';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
-import {
-  createProduct,
-  getProduct,
-  isDuplicateNameError,
-  listCategories,
-  updateProduct,
-} from './productsApi';
+import { createProduct, getProduct, listCategories, updateProduct } from './productsApi';
+import { isDuplicateNameError } from './productErrors';
 import {
   emptyProductForm,
   NAME_MAX_LENGTH,

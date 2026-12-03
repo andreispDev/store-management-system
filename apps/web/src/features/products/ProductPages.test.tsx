@@ -12,12 +12,11 @@ import {
   listProducts,
   updateProduct,
 } from './productsApi';
-import type * as productsApiModule from './productsApi';
 import type { Category, Product } from './productSchema';
 import { ProductsPage } from './ProductsPage';
 
-vi.mock('./productsApi', async (importOriginal) => ({
-  isDuplicateNameError: (await importOriginal<typeof productsApiModule>()).isDuplicateNameError,
+// The API module is fully mocked: the real one needs Supabase settings, which CI doesn't have.
+vi.mock('./productsApi', () => ({
   listProducts: vi.fn(),
   getProduct: vi.fn(),
   createProduct: vi.fn(),

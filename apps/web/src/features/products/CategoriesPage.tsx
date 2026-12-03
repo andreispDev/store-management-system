@@ -1,12 +1,8 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
-import {
-  createCategory,
-  isDuplicateNameError,
-  listCategories,
-  updateCategory,
-} from './productsApi';
+import { createCategory, listCategories, updateCategory } from './productsApi';
+import { isDuplicateNameError } from './productErrors';
 import type { Category } from './productSchema';
 
 const NAME_MAX_LENGTH = 40;
