@@ -116,9 +116,10 @@ export interface SelectInputProps {
   onChange: (value: string) => void;
   hint?: string;
   required?: boolean;
+  error?: string;
 }
 
-/** A labelled native select. */
+/** A labelled native select, with an error linked the same way as TextInput. */
 export function SelectInput({
   name,
   label,
@@ -127,6 +128,7 @@ export function SelectInput({
   onChange,
   hint,
   required,
+  error,
 }: SelectInputProps) {
   const id = useId();
   return (
@@ -138,7 +140,8 @@ export function SelectInput({
         name={name}
         value={value}
         required={required}
-        aria-describedby={describedBy(id, hint)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy(id, hint, error)}
         onChange={(event) => onChange(event.target.value)}
       >
         {options.map((option) => (
@@ -147,6 +150,7 @@ export function SelectInput({
           </option>
         ))}
       </select>
+      <FieldError id={id} error={error} />
     </div>
   );
 }

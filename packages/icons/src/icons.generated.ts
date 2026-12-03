@@ -122,6 +122,10 @@ export const ICONS: Record<IconName, { viewBox: string; body: string }> = {
     viewBox: "0 0 24 24",
     body: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 17V11\"/><path stroke-linejoin=\"round\" d=\"M12 8H12.0001\"/></g>",
   },
+  share: {
+    viewBox: "0 0 24 24",
+    body: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><path d=\"M19.5 5.5C19.5 6.88071 18.3807 8 17 8C15.6193 8 14.5 6.88071 14.5 5.5C14.5 4.11929 15.6193 3 17 3C18.3807 3 19.5 4.11929 19.5 5.5Z\"/><path d=\"M14.5 18.5C14.5 17.1193 15.6193 16 17 16C18.3807 16 19.5 17.1193 19.5 18.5C19.5 19.8807 18.3807 21 17 21C15.6193 21 14.5 19.8807 14.5 18.5Z\"/><path d=\"M4.5 12C4.5 10.6193 5.61929 9.5 7 9.5C8.38071 9.5 9.5 10.6193 9.5 12C9.5 13.3807 8.38071 14.5 7 14.5C5.61929 14.5 4.5 13.3807 4.5 12Z\"/><path d=\"M9.09668 13.3628L14.9038 17.1374\"/><path d=\"M9.09668 10.6372L14.9039 6.86258\"/></g>",
+  },
   themeLight: {
     viewBox: "0 0 24 24",
     body: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M12 2V4\"/><path d=\"M12 20V22\"/><path d=\"M4 12L2 12\"/><path d=\"M22 12L20 12\"/><path d=\"M19.7773 4.22217L17.5553 6.25375\"/><path d=\"M4.22266 4.22217L6.44467 6.25375\"/><path d=\"M6.44531 17.5557L4.22309 19.7779\"/><path d=\"M19.7773 19.7778L17.5553 17.5555\"/></g>",

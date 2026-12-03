@@ -72,3 +72,22 @@ values
   ('Surf Powder 65g',      'c0000000-0000-0000-0000-000000000005', 'sachet', 1000,  820, null, null, null, false),
   ('Safeguard Soap 60g',   'c0000000-0000-0000-0000-000000000005', 'piece',  3500, 2900, null, null, null, false),
   ('Marlboro Red',         'c0000000-0000-0000-0000-000000000006', 'stick',  1000,  850, 'pack', 20, 18000, true);
+
+-- Opening stock (base units). A few are low on purpose, to fill the "Bibilhin" list.
+insert into public.stock_movements (product_id, quantity_delta, reason)
+select p.id, v.qty, 'opening_balance'
+from (values
+  ('Coke Mismo 290ml', 4),
+  ('Kopiko Black 3-in-1', 46),
+  ('Bear Brand Swak', 24),
+  ('Piattos Cheese 40g', 12),
+  ('Skyflakes Crackers', 30),
+  ('Lucky Me Pancit Canton', 3),
+  ('Argentina Corned Beef 150g', 8),
+  ('Silver Swan Soy Sauce 200ml', 6),
+  ('Surf Powder 65g', 20),
+  ('Safeguard Soap 60g', 9),
+  ('Marlboro Red', 63)
+) as v(name, qty)
+join public.products p on p.name = v.name;
+-- Datu Puti Vinegar Sachet has no stock yet (shows as out of stock).

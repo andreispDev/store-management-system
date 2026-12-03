@@ -1520,3 +1520,177 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- Stock */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+
+.stat {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.stat dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-figure);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+/* A thin colored bar marks the stats that need attention (with the number itself). */
+.stat-warn {
+  box-shadow:
+    inset 3px 0 0 var(--cat-amber-fg),
+    var(--shadow-sm);
+}
+
+.stat-bad {
+  box-shadow:
+    inset 3px 0 0 var(--cat-red-fg),
+    var(--shadow-sm);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-out {
+  background: var(--cat-red-bg);
+  color: var(--cat-red-fg);
+}
+
+.badge-low {
+  background: var(--cat-amber-bg);
+  color: var(--cat-amber-fg);
+}
+
+.badge-ok {
+  background: var(--cat-green-bg);
+  color: var(--cat-green-fg);
+}
+
+.badge[class*='badge-reason-'] {
+  background: var(--color-raised);
+  color: var(--color-text-secondary);
+}
+
+.badge-reason-stock_in,
+.badge-reason-opening_balance,
+.badge-reason-refund {
+  background: var(--cat-green-bg) !important;
+  color: var(--cat-green-fg) !important;
+}
+
+.badge-reason-sale {
+  background: var(--cat-sky-bg) !important;
+  color: var(--cat-sky-fg) !important;
+}
+
+.delta-up {
+  color: var(--color-positive);
+  font-weight: 600;
+}
+
+.delta-down {
+  color: var(--color-negative);
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.stock-note {
+  margin-block-start: var(--space-3);
+}
+
+.stock-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+
+.stock-form .settings-form,
+.stock-history .filters {
+  max-inline-size: 40rem;
+}
+
+/* Correct stock: the reasons as large, clear choices. */
+.reason-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.reason-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+
+.reason-option input {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.reason-option:hover {
+  background: var(--color-raised);
+}
+
+.reason-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.reason-text {
+  display: grid;
+}
+
+.reason-text strong {
+  font-weight: 600;
+}
