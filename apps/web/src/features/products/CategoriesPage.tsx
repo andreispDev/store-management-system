@@ -11,12 +11,8 @@ import {
   suggestCategoryLook,
   type CategoryLook,
 } from './categoryLook';
-import {
-  createCategory,
-  isDuplicateNameError,
-  listCategories,
-  updateCategory,
-} from './productsApi';
+import { isDuplicateNameError } from './productErrors';
+import { createCategory, listCategories, updateCategory } from './productsApi';
 import type { Category } from './productSchema';
 
 const NAME_MAX_LENGTH = 40;
