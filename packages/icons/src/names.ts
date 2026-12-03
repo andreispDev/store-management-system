@@ -35,6 +35,7 @@ export const ICON_NAMES = {
   edit: 'pen-linear',
   receipt: 'bill-list-linear',
   info: 'info-circle-linear',
+  share: 'share-linear',
   themeLight: 'sun-2-linear',
   themeDark: 'moon-linear',
   themeSystem: 'monitor-linear',
