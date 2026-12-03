@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Lets scripts/build-css.ts import ../src/css.ts directly (Node runs .ts files natively).
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "scripts"]
+}

@@ -1,5 +1,7 @@
 import { useId } from 'react';
 
+import { Icon } from './Icon';
+
 /** Hint above the field and error below it, linked to the field only while shown. */
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   return [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
@@ -16,9 +18,7 @@ function Hint({ id, text }: { id: string; text?: string }) {
 function FieldError({ id, error }: { id: string; error?: string }) {
   return error ? (
     <span id={`${id}-error`} className="error-msg">
-      <span role="img" aria-label="Error">
-        ⚠
-      </span>{' '}
+      <Icon name="error" size={18} label="Error" />
       {error}
     </span>
   ) : null;

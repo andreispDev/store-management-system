@@ -11,6 +11,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { Checkbox, SelectInput, TextInput } from '../../components/FormFields';
+import { SectionTitle } from '../../components/CategoryTile';
+import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import { createProduct, getProduct, listCategories, updateProduct } from './productsApi';
 import { isDuplicateNameError } from './productErrors';
@@ -121,7 +123,7 @@ export function ProductFormPage() {
         ? await createProduct(result.write)
         : await updateProduct(id, result.write);
       void navigate('/products', {
-        state: { message: `${saved.name} ${isNew ? 'added' : 'saved'}.` },
+        state: { message: `${saved.name} ${isNew ? 'added' : 'saved'}` },
       });
     } catch (error) {
       if (isDuplicateNameError(error)) {
@@ -155,9 +157,10 @@ export function ProductFormPage() {
 
   return (
     <section aria-labelledby="product-title" className="product-form-page">
-      <p>
-        <Link to="/products">← Products</Link>
-      </p>
+      <Link to="/products" className="back-link">
+        <Icon name="back" size={18} />
+        Products
+      </Link>
       <h1 id="product-title">{title}</h1>
 
       <form
@@ -168,7 +171,11 @@ export function ProductFormPage() {
         onSubmit={(event) => void handleSubmit(event)}
       >
         <fieldset>
-          <legend>Product</legend>
+          <legend>
+            <SectionTitle icon="sectionProduct" color="orange">
+              Product
+            </SectionTitle>
+          </legend>
           <TextInput {...field('name')} label="Product name" required maxLength={NAME_MAX_LENGTH} />
           <SelectInput
             name="categoryId"
@@ -204,7 +211,11 @@ export function ProductFormPage() {
         </fieldset>
 
         <fieldset>
-          <legend>Tingi</legend>
+          <legend>
+            <SectionTitle icon="sectionTingi" color="amber">
+              Tingi
+            </SectionTitle>
+          </legend>
           <Checkbox
             name="soldByPack"
             label="Also sold as a whole pack"
@@ -240,7 +251,11 @@ export function ProductFormPage() {
         </fieldset>
 
         <fieldset>
-          <legend>Stock and display</legend>
+          <legend>
+            <SectionTitle icon="sectionStock" color="teal">
+              Stock and display
+            </SectionTitle>
+          </legend>
           <TextInput
             {...field('reorderLevel')}
             label={`Low-stock level (${pluralizeUnit(unit)})`}
@@ -269,9 +284,12 @@ export function ProductFormPage() {
           <button type="submit" className="primary" disabled={saving}>
             {saving ? 'Saving…' : isNew ? 'Add product' : 'Save changes'}
           </button>
-          <Link to="/products">Cancel</Link>
+          <Link to="/products" className="button ghost">
+            Cancel
+          </Link>
           {saveError && (
-            <p role="alert" className="save-failed">
+            <p role="alert" className="status-line save-failed">
+              <Icon name="error" size={18} label="Error" />
               {saveError}
             </p>
           )}

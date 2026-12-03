@@ -7,7 +7,7 @@ Everything the store sells (epic E4): the product list, adding and editing produ
 | `/products`            | `ProductsPage.tsx`    | List with search, category filter and "show inactive"; responsive table |
 | `/products/new`        | `ProductFormPage.tsx` | Add a product                                                           |
 | `/products/:id`        | `ProductFormPage.tsx` | Edit a product; untick Active to hide it (never deleted)                |
-| `/products/categories` | `CategoriesPage.tsx`  | Add, rename, reorder (↑ ↓) and hide categories                          |
+| `/products/categories` | `CategoriesPage.tsx`  | Add, rename, reorder (up and down) and hide categories                  |
 
 | File               | Purpose                                                                     |
 | ------------------ | --------------------------------------------------------------------------- |

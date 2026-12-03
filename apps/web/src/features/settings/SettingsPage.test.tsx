@@ -65,7 +65,7 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Maya' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByText('Settings saved.')).toBeTruthy();
+    expect(await screen.findByText('Settings saved')).toBeTruthy();
     expect(saveStoreSettings).toHaveBeenCalledWith({
       ...stored,
       tax_rate_thousandths: 12_000,
@@ -80,7 +80,7 @@ describe('SettingsPage', () => {
       target: { value: '12' },
     });
     expect(screen.getByText('VAT 12% (included)')).toBeTruthy();
-    expect(screen.getByText('₱10.71')).toBeTruthy();
+    expect(screen.getByText('₱23.57')).toBeTruthy();
   });
 
   it('checks a field when the Owner leaves it and clears the error once fixed', async () => {

@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(23);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (as the database owner, so RLS does not apply)
@@ -18,6 +18,27 @@ insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_d
 insert into public.store_owner (full_name, email) values ('Owner', 'owner@p.test');
 
 insert into public.categories (id, name) values ('55555555-0000-0000-0000-000000000001', 'Test Drinks');
+
+-- -----------------------------------------------------------------------------
+-- Category icons and colors (20261206000100_category_icons.sql)
+-- -----------------------------------------------------------------------------
+select is(
+  (select icon || '/' || color from public.categories where id = '55555555-0000-0000-0000-000000000001'),
+  'bag/orange',
+  'A new category starts with the bag icon in orange'
+);
+
+select throws_ok(
+  $$ update public.categories set icon = 'rocket' where id = '55555555-0000-0000-0000-000000000001' $$,
+  '23514', null,
+  'Only icons from the app''s list are allowed'
+);
+
+select throws_ok(
+  $$ update public.categories set color = '#ff00ff' where id = '55555555-0000-0000-0000-000000000001' $$,
+  '23514', null,
+  'Only colors from the app''s palette are allowed'
+);
 
 -- -----------------------------------------------------------------------------
 -- Grants (hosted projects don't add them automatically)

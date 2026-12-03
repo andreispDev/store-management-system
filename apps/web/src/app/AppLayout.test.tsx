@@ -7,8 +7,11 @@ import { AppLayout } from './AppLayout';
 
 afterEach(cleanup);
 
-/** Renders the layout for the Owner and returns the navigation link labels. */
-function renderLayout(path = '/home') {
+/**
+ * Renders the layout for the Owner and returns the desktop sidebar.
+ * (The same menu also lives in the phone drawer, a closed <dialog>.)
+ */
+function renderSidebar(path = '/home') {
   render(
     <FakeAuth state={signedIn(ownerAccess)}>
       <MemoryRouter initialEntries={[path]}>
@@ -18,15 +21,16 @@ function renderLayout(path = '/home') {
       </MemoryRouter>
     </FakeAuth>,
   );
-  const nav = screen.getByRole('navigation', { name: 'Main' });
-  return within(nav)
-    .getAllByRole('link')
-    .map((link) => link.textContent);
+  return within(screen.getByRole('complementary'));
 }
 
 describe('AppLayout', () => {
   it('shows the Owner every section of the small-store sitemap', () => {
-    expect(renderLayout()).toEqual([
+    const sidebar = renderSidebar();
+    const labels = within(sidebar.getByRole('navigation', { name: 'Main' }))
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+    expect(labels).toEqual([
       'Home',
       'Sell',
       'Sales',
@@ -39,15 +43,24 @@ describe('AppLayout', () => {
     ]);
   });
 
-  it("shows the Owner's name in the top bar", () => {
-    renderLayout();
-    expect(screen.getByText('Test Owner')).toBeTruthy();
+  it("shows the Owner's name and Sign out", () => {
+    const sidebar = renderSidebar();
+    expect(sidebar.getByText('Test Owner')).toBeTruthy();
+    expect(sidebar.getByRole('button', { name: 'Sign out' })).toBeTruthy();
   });
 
   it('marks the current page for assistive technology', () => {
-    renderLayout('/products');
-    const current = screen.getByRole('link', { name: 'Products' });
-    expect(current.getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('link', { name: 'Sales' }).getAttribute('aria-current')).toBeNull();
+    const sidebar = renderSidebar('/products');
+    expect(sidebar.getByRole('link', { name: 'Products' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(sidebar.getByRole('link', { name: 'Sales' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('has a menu button for narrow screens that controls the drawer', () => {
+    renderSidebar();
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    expect(menu.getAttribute('aria-controls')).toBe('nav-drawer');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
   });
 });

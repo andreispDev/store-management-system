@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Checkbox, TextInput } from '../../components/FormFields';
+import { SectionTitle } from '../../components/CategoryTile';
+import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
+import { AppearanceSettings } from './AppearanceSettings';
 import { ReceiptPreview } from './ReceiptPreview';
 import { loadStoreSettings, saveStoreSettings } from './settingsApi';
 import {
@@ -99,7 +102,7 @@ export function SettingsPage() {
     try {
       const saved = await saveStoreSettings(result.update);
       setValues(toFormValues(saved));
-      setMessage({ kind: 'saved', text: 'Settings saved.' });
+      setMessage({ kind: 'saved', text: 'Settings saved' });
     } catch (error) {
       console.error('Could not save settings', error);
       setMessage({
@@ -133,7 +136,11 @@ export function SettingsPage() {
           onSubmit={(event) => void handleSubmit(event)}
         >
           <fieldset>
-            <legend>Store details</legend>
+            <legend>
+              <SectionTitle icon="sectionStore" color="orange">
+                Store details
+              </SectionTitle>
+            </legend>
             <TextInput {...field('name')} label="Store name" required autoComplete="organization" />
             <TextInput
               {...field('address')}
@@ -157,7 +164,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Tax</legend>
+            <legend>
+              <SectionTitle icon="sectionTax" color="amber">
+                Tax
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('taxRate')}
               label="Tax rate (%)"
@@ -174,7 +185,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Senior Citizen and PWD discount</legend>
+            <legend>
+              <SectionTitle icon="sectionDiscount" color="pink">
+                Senior Citizen and PWD discount
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('scPwdRate')}
               label="Discount (%)"
@@ -191,7 +206,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Payment options at checkout</legend>
+            <legend>
+              <SectionTitle icon="sectionPayment" color="green">
+                Payment options at checkout
+              </SectionTitle>
+            </legend>
             <p className="hint">Cash is always available.</p>
             <Checkbox
               name="gcashEnabled"
@@ -214,7 +233,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Receipt and stock</legend>
+            <legend>
+              <SectionTitle icon="sectionReceipt" color="sky">
+                Receipt and stock
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('receiptFooter')}
               label="Receipt footer"
@@ -233,18 +256,27 @@ export function SettingsPage() {
             <button type="submit" className="primary" disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
             </button>
-            <p role="status" className="save-ok">
-              {message?.kind === 'saved' ? message.text : ''}
+            <p role="status" className="status-line save-ok">
+              {message?.kind === 'saved' && (
+                <>
+                  <Icon name="success" size={18} />
+                  {message.text}
+                </>
+              )}
             </p>
             {message?.kind === 'failed' && (
-              <p role="alert" className="save-failed">
+              <p role="alert" className="status-line save-failed">
+                <Icon name="error" size={18} label="Error" />
                 {message.text}
               </p>
             )}
           </div>
         </form>
 
-        <ReceiptPreview values={values} />
+        <div className="settings-aside">
+          <AppearanceSettings />
+          <ReceiptPreview values={values} />
+        </div>
       </div>
 
       <div aria-live="polite" className="visually-hidden">

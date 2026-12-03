@@ -49,13 +49,13 @@ insert into public.store_owner (full_name, email, auth_user_id) values
 
 -- Categories and products ---------------------------------------------------------
 -- Prices are in centavos: 2000 = ₱20.00. Pack fields are tingi (sell a pack or a piece).
-insert into public.categories (id, name, sort_order) values
-  ('c0000000-0000-0000-0000-000000000001', 'Drinks', 1),
-  ('c0000000-0000-0000-0000-000000000002', 'Snacks', 2),
-  ('c0000000-0000-0000-0000-000000000003', 'Canned goods', 3),
-  ('c0000000-0000-0000-0000-000000000004', 'Condiments', 4),
-  ('c0000000-0000-0000-0000-000000000005', 'Household', 5),
-  ('c0000000-0000-0000-0000-000000000006', 'Cigarettes', 6);
+insert into public.categories (id, name, sort_order, icon, color) values
+  ('c0000000-0000-0000-0000-000000000001', 'Drinks', 1, 'bottle', 'sky'),
+  ('c0000000-0000-0000-0000-000000000002', 'Snacks', 2, 'cookie', 'amber'),
+  ('c0000000-0000-0000-0000-000000000003', 'Canned goods', 3, 'chef', 'red'),
+  ('c0000000-0000-0000-0000-000000000004', 'Condiments', 4, 'sauce', 'lime'),
+  ('c0000000-0000-0000-0000-000000000005', 'Household', 5, 'broom', 'teal'),
+  ('c0000000-0000-0000-0000-000000000006', 'Cigarettes', 6, 'fire', 'slate');
 
 insert into public.products
   (name, category_id, base_unit, price_minor, cost_minor, pack_name, pack_size, pack_price_minor, is_favorite)

@@ -2,6 +2,9 @@ import { formatPeso } from '@sms/shared';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { CategoryTile } from '../../components/CategoryTile';
+import { Icon } from '../../components/Icon';
+
 import { listCategories, listProducts } from './productsApi';
 import type { Category, Product } from './productSchema';
 
@@ -49,8 +52,8 @@ export function ProductsPage() {
     };
   }, []);
 
-  const categoryNames = useMemo(
-    () => new Map(load.status === 'ready' ? load.categories.map((c) => [c.id, c.name]) : []),
+  const categoriesById = useMemo(
+    () => new Map(load.status === 'ready' ? load.categories.map((c) => [c.id, c]) : []),
     [load],
   );
 
@@ -87,38 +90,52 @@ export function ProductsPage() {
       <div className="page-header">
         <h1 id="products-title">Products</h1>
         <Link to="/products/categories" className="button">
+          <Icon name="categories" />
           Categories
         </Link>
         <Link to="/products/new" className="button primary">
+          <Icon name="add" />
           Add product
         </Link>
       </div>
 
-      <p role="status" className="save-ok">
-        {savedMessage ?? ''}
+      <p role="status" className="status-line save-ok">
+        {savedMessage && (
+          <>
+            <Icon name="success" size={18} />
+            {savedMessage}
+          </>
+        )}
       </p>
 
       {load.products.length === 0 ? (
-        <p>
-          No products yet. <Link to="/products/new">Add your first product</Link> to start selling.
-        </p>
+        <div className="empty">
+          <Icon name="products" size={24} />
+          <p>
+            No products yet. <Link to="/products/new">Add your first product</Link> to start
+            selling.
+          </p>
+        </div>
       ) : (
         <>
           <search className="filters">
             <form onSubmit={(event) => event.preventDefault()}>
               <div className="field">
                 <label htmlFor={searchId}>Search</label>
-                <input
-                  id={searchId}
-                  type="search"
-                  name="q"
-                  value={query}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  enterKeyHint="search"
-                  onChange={(event) => setQuery(event.target.value)}
-                />
+                <div className="search-input">
+                  <Icon name="search" size={18} />
+                  <input
+                    id={searchId}
+                    type="search"
+                    name="q"
+                    value={query}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="search"
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </div>
               </div>
               <div className="field">
                 <label htmlFor={categoryId}>Category</label>
@@ -151,12 +168,15 @@ export function ProductsPage() {
             </form>
           </search>
 
-          <p aria-live="polite" className="hint">
+          <p aria-live="polite" className="result-count">
             Showing {visible.length} of {total} products
           </p>
 
           {visible.length === 0 ? (
-            <p>No products match. Try a different search or category.</p>
+            <div className="empty">
+              <Icon name="search" size={24} />
+              <p>No products match. Try a different search or category.</p>
+            </div>
           ) : (
             <div
               tabIndex={0}
@@ -181,27 +201,47 @@ export function ProductsPage() {
                   {visible.map((product) => (
                     <tr key={product.id}>
                       <th scope="row">
-                        <Link to={`/products/${product.id}`}>{product.name}</Link>
-                        {product.is_favorite && (
-                          <span className="tag">
-                            <span aria-hidden="true">★ </span>Favorite
-                          </span>
-                        )}
+                        <span className="product-name">
+                          <Link to={`/products/${product.id}`}>{product.name}</Link>
+                          {product.is_favorite && (
+                            <Icon
+                              name="favoriteOn"
+                              size={16}
+                              label="Favorite"
+                              className="favorite-mark"
+                            />
+                          )}
+                        </span>
                       </th>
                       <td data-label="Category">
-                        {product.category_id
-                          ? (categoryNames.get(product.category_id) ?? '—')
-                          : '—'}
+                        <CategoryChip category={categoriesById.get(product.category_id ?? '')} />
                       </td>
-                      <td data-label="Price" className="number">
-                        {formatPeso(product.price_minor)} / {product.base_unit}
+                      <td data-label="Price" className="price">
+                        {formatPeso(product.price_minor)}
+                        <span className="per"> / {product.base_unit}</span>
                       </td>
-                      <td data-label="Pack (tingi)" className="number">
-                        {product.pack_size !== null && product.pack_price_minor !== null
-                          ? `${formatPeso(product.pack_price_minor)} / ${product.pack_name} of ${product.pack_size}`
-                          : '—'}
+                      <td
+                        data-label="Pack (tingi)"
+                        className={product.pack_size === null ? 'price empty-cell' : 'price'}
+                      >
+                        {product.pack_size !== null && product.pack_price_minor !== null ? (
+                          <>
+                            {formatPeso(product.pack_price_minor)}
+                            <span className="per">
+                              {' '}
+                              / {product.pack_name} of {product.pack_size}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
                       </td>
-                      <td data-label="Status">{product.is_active ? 'Active' : 'Inactive'}</td>
+                      <td
+                        data-label="Status"
+                        className={product.is_active ? 'empty-cell' : 'status-inactive'}
+                      >
+                        {product.is_active ? 'Active' : 'Inactive'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -211,5 +251,16 @@ export function ProductsPage() {
         </>
       )}
     </section>
+  );
+}
+
+/** A category's colored icon and name, or a dash when the product has none. */
+function CategoryChip({ category }: { category: Category | undefined }) {
+  if (!category) return <span className="muted">—</span>;
+  return (
+    <span className="category-chip">
+      <CategoryTile icon={category.icon} color={category.color} size={24} />
+      {category.name}
+    </span>
   );
 }

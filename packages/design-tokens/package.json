@@ -1,0 +1,24 @@
+{
+  "name": "@sms/design-tokens",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Colors, type, spacing, radius, depth and motion shared by the web and phone apps",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "generate": "node scripts/build-css.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vitest": "^5.1.2"
+  }
+}

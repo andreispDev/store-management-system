@@ -1,3 +1,7 @@
+// Fonts are bundled (no font CDN), so they load offline and nothing is sent to a third party.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@sms/design-tokens/tokens.css';
 import './styles.css';
 
 import { StrictMode } from 'react';

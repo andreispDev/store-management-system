@@ -1,8 +1,18 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
-import { createCategory, listCategories, updateCategory } from './productsApi';
+import { CATEGORY_ICONS } from '@sms/icons';
+
+import { CategoryTile } from '../../components/CategoryTile';
+import { Icon } from '../../components/Icon';
+import {
+  CATEGORY_COLOR_KEYS,
+  CATEGORY_ICON_KEYS,
+  suggestCategoryLook,
+  type CategoryLook,
+} from './categoryLook';
 import { isDuplicateNameError } from './productErrors';
+import { createCategory, listCategories, updateCategory } from './productsApi';
 import type { Category } from './productSchema';
 
 const NAME_MAX_LENGTH = 40;
@@ -102,9 +112,10 @@ export function CategoriesPage() {
     }
     const name = newName.trim();
     const nextOrder = Math.max(0, ...categories.map((c) => c.sort_order)) + 1;
-    void run(async () => [await createCategory(name, nextOrder)], `${name} added.`).then(() =>
-      setNewName(''),
-    );
+    void run(
+      async () => [await createCategory(name, nextOrder, suggestCategoryLook(name))],
+      `${name} added`,
+    ).then(() => setNewName(''));
   }
 
   /** Swaps a category with its neighbour, so it moves up or down one place. */
@@ -121,20 +132,24 @@ export function CategoriesPage() {
           updateCategory(a.id, { sort_order: aOrder }),
           updateCategory(b.id, { sort_order: bOrder }),
         ]),
-      `${a.name} moved ${direction < 0 ? 'up' : 'down'}.`,
+      `${a.name} moved ${direction < 0 ? 'up' : 'down'}`,
     );
   }
 
   return (
     <section aria-labelledby="categories-title" className="categories">
-      <p>
-        <Link to="/products">← Products</Link>
-      </p>
+      <Link to="/products" className="back-link">
+        <Icon name="back" size={18} />
+        Products
+      </Link>
       <h1 id="categories-title">Categories</h1>
-      <p className="hint">Categories group products on the Sell screen, in this order.</p>
+      <p className="hint">
+        Categories group products on the Sell screen, in this order. Click a category's icon to
+        change it.
+      </p>
 
       <form
-        className="inline-form"
+        className="inline-form add-category"
         noValidate
         onSubmit={handleAdd}
         aria-labelledby="add-category-title"
@@ -142,6 +157,7 @@ export function CategoriesPage() {
         <h2 id="add-category-title" className="visually-hidden">
           Add a category
         </h2>
+        <CategoryTile {...suggestCategoryLook(newName)} size={44} />
         <div className="field">
           <label htmlFor={newId}>New category</label>
           <input
@@ -160,14 +176,13 @@ export function CategoriesPage() {
           />
           {newError && (
             <span id={`${newId}-error`} className="error-msg">
-              <span role="img" aria-label="Error">
-                ⚠
-              </span>{' '}
+              <Icon name="error" size={18} label="Error" />
               {newError}
             </span>
           )}
         </div>
         <button type="submit" className="primary" disabled={busy}>
+          <Icon name="add" />
           Add category
         </button>
       </form>
@@ -176,13 +191,17 @@ export function CategoriesPage() {
         {status}
       </p>
       {failure && (
-        <p role="alert" className="save-failed">
+        <p role="alert" className="status-line save-failed">
+          <Icon name="error" size={18} label="Error" />
           {failure}
         </p>
       )}
 
       {categories.length === 0 ? (
-        <p>No categories yet. Add one above, for example Drinks.</p>
+        <div className="empty">
+          <Icon name="categories" size={24} />
+          <p>No categories yet. Add one above, for example Drinks.</p>
+        </div>
       ) : (
         <ol className="category-list">
           {categories.map((category, index) => (
@@ -196,7 +215,13 @@ export function CategoriesPage() {
               onRename={(name) =>
                 void run(
                   async () => [await updateCategory(category.id, { name })],
-                  `Renamed to ${name}.`,
+                  `Renamed to ${name}`,
+                )
+              }
+              onLook={(look) =>
+                void run(
+                  async () => [await updateCategory(category.id, look)],
+                  `${category.name} updated`,
                 )
               }
               onToggle={() =>
@@ -204,7 +229,7 @@ export function CategoriesPage() {
                   async () => [
                     await updateCategory(category.id, { is_active: !category.is_active }),
                   ],
-                  category.is_active ? `${category.name} hidden.` : `${category.name} shown.`,
+                  category.is_active ? `${category.name} hidden` : `${category.name} shown`,
                 )
               }
               onMoveUp={() => move(index, -1)}
@@ -224,6 +249,7 @@ function CategoryRow({
   isLast,
   busy,
   onRename,
+  onLook,
   onToggle,
   onMoveUp,
   onMoveDown,
@@ -234,6 +260,7 @@ function CategoryRow({
   isLast: boolean;
   busy: boolean;
   onRename: (name: string) => void;
+  onLook: (look: Partial<CategoryLook>) => void;
   onToggle: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -253,6 +280,7 @@ function CategoryRow({
 
   return (
     <li className={category.is_active ? undefined : 'inactive'}>
+      <LookPicker category={category} busy={busy} onLook={onLook} />
       <form className="inline-form" noValidate onSubmit={handleRename}>
         <div className="field">
           <label htmlFor={id} className="visually-hidden">
@@ -273,9 +301,7 @@ function CategoryRow({
           />
           {error && (
             <span id={`${id}-error`} className="error-msg">
-              <span role="img" aria-label="Error">
-                ⚠
-              </span>{' '}
+              <Icon name="error" size={18} label="Error" />
               {error}
             </span>
           )}
@@ -292,7 +318,7 @@ function CategoryRow({
           aria-label={`Move ${category.name} up`}
           onClick={onMoveUp}
         >
-          <span aria-hidden="true">↑</span>
+          <Icon name="moveUp" />
         </button>
         <button
           type="button"
@@ -300,12 +326,79 @@ function CategoryRow({
           aria-label={`Move ${category.name} down`}
           onClick={onMoveDown}
         >
-          <span aria-hidden="true">↓</span>
+          <Icon name="moveDown" />
         </button>
-        <button type="button" disabled={busy} onClick={onToggle}>
+        <button type="button" className="ghost" disabled={busy} onClick={onToggle}>
+          <Icon name={category.is_active ? 'hidden' : 'shown'} />
           {category.is_active ? 'Hide' : 'Show'}
         </button>
       </form>
     </li>
+  );
+}
+
+/**
+ * The category's tile, which opens a picker of icons and colors (a native <details>
+ * disclosure: keyboard and screen-reader friendly, no script needed to open it).
+ * A choice saves straight away.
+ */
+function LookPicker({
+  category,
+  busy,
+  onLook,
+}: {
+  category: Category;
+  busy: boolean;
+  onLook: (look: Partial<CategoryLook>) => void;
+}) {
+  const name = useId();
+  return (
+    <details className="look-picker">
+      <summary aria-label={`Change icon and color for ${category.name}`}>
+        <CategoryTile icon={category.icon} color={category.color} size={36} />
+      </summary>
+      <div className="look-panel">
+        <fieldset disabled={busy}>
+          <legend>Icon</legend>
+          <div className="icon-grid">
+            {CATEGORY_ICON_KEYS.map((key) => (
+              <label key={key} className="look-option" title={CATEGORY_ICONS[key].label}>
+                <input
+                  type="radio"
+                  name={`${name}-icon`}
+                  value={key}
+                  checked={category.icon === key}
+                  onChange={() => onLook({ icon: key })}
+                />
+                <CategoryTile icon={key} color={category.color} size={36} />
+                <span className="visually-hidden">{CATEGORY_ICONS[key].label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset disabled={busy}>
+          <legend>Color</legend>
+          <div className="color-grid">
+            {CATEGORY_COLOR_KEYS.map((key) => (
+              <label key={key} className="look-option" title={key}>
+                <input
+                  type="radio"
+                  name={`${name}-color`}
+                  value={key}
+                  checked={category.color === key}
+                  onChange={() => onLook({ color: key })}
+                />
+                <span
+                  className="swatch"
+                  style={{ background: `var(--cat-${key}-fg)` }}
+                  aria-hidden="true"
+                />
+                <span className="visually-hidden">{key}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    </details>
   );
 }
