@@ -1,5 +1,9 @@
+import type { CategoryColorKey } from '@sms/design-tokens';
+import type { CategoryIconKey } from '@sms/icons';
 import { parseMoneyInput, PRODUCT_UNITS, type ProductUnit, type TingiProduct } from '@sms/shared';
 import { z } from 'zod';
+
+import { CATEGORY_COLOR_KEYS, CATEGORY_ICON_KEYS } from './categoryLook';
 
 // ---------------------------------------------------------------------------
 // Database rows
@@ -10,6 +14,8 @@ export const categorySchema = z.object({
   name: z.string(),
   sort_order: z.number().int(),
   is_active: z.boolean(),
+  icon: z.enum(CATEGORY_ICON_KEYS as [CategoryIconKey, ...CategoryIconKey[]]),
+  color: z.enum(CATEGORY_COLOR_KEYS as [CategoryColorKey, ...CategoryColorKey[]]),
 });
 
 export type Category = z.infer<typeof categorySchema>;

@@ -117,7 +117,8 @@ a.button {
     background-color var(--duration-fast) var(--ease),
     border-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
+    transform var(--duration-fast) var(--ease),
+    translate var(--duration-fast) var(--ease);
 }
 
 button:hover,
@@ -198,9 +199,9 @@ button:disabled {
 .brand-mark {
   display: grid;
   place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: var(--radius-md);
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-btn);
   background: var(--color-accent-gradient);
   color: var(--color-on-accent);
   box-shadow: var(--shadow-accent-inset);
@@ -296,6 +297,12 @@ button:disabled {
 
 .sidebar {
   display: none;
+}
+
+/* Focus moves here (or to the page heading) after a page change; no ring for that. */
+.page:focus,
+.page h1:focus {
+  outline: none;
 }
 
 .page {
@@ -1153,7 +1160,7 @@ button:disabled {
 
 .category-list li {
   display: grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 24px auto 1fr;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -1196,4 +1203,320 @@ button:disabled {
 
 .category-list li.inactive input {
   color: var(--color-text-muted);
+}
+
+/* ---------------------------------------------------------------- Colored icon tiles */
+
+.cat-tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-md);
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Category icon picker */
+
+.look-picker {
+  position: relative;
+}
+
+/* Rows animate in, which gives each its own stacking layer: lift the one whose picker is open. */
+.category-list > li:has(.look-picker[open]) {
+  position: relative;
+  z-index: 5;
+}
+
+.look-picker summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.look-picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.look-picker summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.look-panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 3;
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(22rem, calc(100vw - 3rem));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.look-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.look-panel legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.icon-grid,
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.look-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+}
+
+.look-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Selected: a ring in the text color (not color alone: the ring is a shape change). */
+.look-option:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--color-text);
+}
+
+.look-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.swatch {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------------- Background blobs */
+
+/*
+ * Three soft, blurred blobs behind everything, so the page isn't flat. They fade in
+ * once and then stay still: looping decoration would need a pause button (WCAG 2.2.2).
+ */
+.blobs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --blob-opacity: 0.22;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .blobs {
+    --blob-opacity: 0.14;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .blobs {
+  --blob-opacity: 0.14;
+}
+
+.blobs span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: var(--blob-opacity);
+}
+
+.blobs span:nth-child(1) {
+  inset-block-start: -14rem;
+  inset-inline-start: -10rem;
+  inline-size: 36rem;
+  block-size: 30rem;
+  background: #fb923c;
+}
+
+.blobs span:nth-child(2) {
+  inset-block-start: -10rem;
+  inset-inline-end: -12rem;
+  inline-size: 32rem;
+  block-size: 28rem;
+  background: #fbbf24;
+}
+
+.blobs span:nth-child(3) {
+  inset-block-end: -16rem;
+  inset-inline-end: 10%;
+  inline-size: 34rem;
+  block-size: 26rem;
+  background: #fb7185;
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+/*
+ * Modern Web Guidance (motion): only opacity and transform move, one easing curve,
+ * and nothing spatial runs for people who ask for reduced motion (the final state
+ * is the static default, so nothing is left hidden).
+ */
+@keyframes blob-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blobs span {
+    animation: blob-in 1200ms var(--ease) both;
+  }
+
+  .blobs span:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .blobs span:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  /* Each page rises in when it opens. */
+  .page > section,
+  .auth-card {
+    animation: rise-in var(--duration-slow) var(--ease) both;
+  }
+
+  /* Lists arrive one item after another (at most ten steps of 40ms). */
+  .products-table tbody tr,
+  .category-list > li,
+  .settings-form > fieldset {
+    animation: rise-in 360ms var(--ease) both;
+    animation-delay: calc(min(var(--sibling-index, 1), 10) * 40ms);
+  }
+
+  .look-picker[open] .look-panel {
+    animation: pop-in var(--duration-medium) var(--ease) both;
+  }
+
+  /* Small lifts on hover, a press on click. */
+  button:hover:not(:disabled),
+  a.button:hover {
+    translate: 0 -1px;
+  }
+
+  :is(button, a.button):active:not(:disabled) {
+    translate: 0;
+  }
+
+  .look-picker summary:hover,
+  .look-option:hover .cat-tile {
+    scale: 1.06;
+  }
+
+  .nav-list a .icon {
+    transition: scale var(--duration-fast) var(--ease);
+  }
+
+  .nav-list a:hover .icon {
+    scale: 1.1;
+  }
+
+  /* Page changes cross-fade (View Transitions, via NavLink's viewTransition). */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-medium);
+    animation-timing-function: var(--ease);
+  }
+}
+
+/* Stagger by position with sibling-index() where supported; nth-child covers the rest. */
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .products-table tbody tr,
+    .category-list > li,
+    .settings-form > fieldset {
+      animation-delay: calc(min(sibling-index(), 10) * 40ms);
+    }
+  }
+}
+
+@supports not (animation-delay: calc(sibling-index() * 1ms)) {
+  .products-table tbody tr:nth-child(2),
+  .category-list > li:nth-child(2),
+  .settings-form > fieldset:nth-child(2) {
+    --sibling-index: 2;
+  }
+  .products-table tbody tr:nth-child(3),
+  .category-list > li:nth-child(3),
+  .settings-form > fieldset:nth-child(3) {
+    --sibling-index: 3;
+  }
+  .products-table tbody tr:nth-child(4),
+  .category-list > li:nth-child(4),
+  .settings-form > fieldset:nth-child(4) {
+    --sibling-index: 4;
+  }
+  .products-table tbody tr:nth-child(5),
+  .category-list > li:nth-child(5),
+  .settings-form > fieldset:nth-child(5) {
+    --sibling-index: 5;
+  }
+  .products-table tbody tr:nth-child(n + 6),
+  .category-list > li:nth-child(n + 6),
+  .settings-form > fieldset:nth-child(n + 6) {
+    --sibling-index: 6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

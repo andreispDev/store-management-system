@@ -16,4 +16,5 @@ export {
   type CategoryColorKey,
   type ColorTheme,
 } from './tokens';
-export { toCss } from './css';
+// toCss (src/css.ts) is used only by the generate script and tests, so it isn't
+// exported here: apps importing token values don't need the CSS generator.

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { supabase } from '../../lib/supabase';
+import type { CategoryLook } from './categoryLook';
 import {
   CATEGORY_COLUMNS,
   categorySchema,
@@ -71,21 +72,25 @@ export async function listCategories(): Promise<Category[]> {
   return z.array(categorySchema).parse(data);
 }
 
-/** Adds a category at the end of the list. */
-export async function createCategory(name: string, sortOrder: number): Promise<Category> {
+/** Adds a category at the end of the list, with its icon and color. */
+export async function createCategory(
+  name: string,
+  sortOrder: number,
+  look: CategoryLook,
+): Promise<Category> {
   const { data, error } = await supabase
     .from('categories')
-    .insert({ name, sort_order: sortOrder })
+    .insert({ name, sort_order: sortOrder, icon: look.icon, color: look.color })
     .select(CATEGORY_COLUMNS)
     .single();
   if (error) throw error;
   return categorySchema.parse(data);
 }
 
-/** Renames, reorders or (de)activates a category. */
+/** Renames, reorders, recolors or (de)activates a category. */
 export async function updateCategory(
   id: string,
-  patch: Partial<Pick<Category, 'name' | 'sort_order' | 'is_active'>>,
+  patch: Partial<Pick<Category, 'name' | 'sort_order' | 'is_active' | 'icon' | 'color'>>,
 ): Promise<Category> {
   const { data, error } = await supabase
     .from('categories')

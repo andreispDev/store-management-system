@@ -2,6 +2,7 @@ import { formatPeso } from '@sms/shared';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { CategoryTile } from '../../components/CategoryTile';
 import { Icon } from '../../components/Icon';
 
 import { listCategories, listProducts } from './productsApi';
@@ -51,8 +52,8 @@ export function ProductsPage() {
     };
   }, []);
 
-  const categoryNames = useMemo(
-    () => new Map(load.status === 'ready' ? load.categories.map((c) => [c.id, c.name]) : []),
+  const categoriesById = useMemo(
+    () => new Map(load.status === 'ready' ? load.categories.map((c) => [c.id, c]) : []),
     [load],
   );
 
@@ -213,11 +214,7 @@ export function ProductsPage() {
                         </span>
                       </th>
                       <td data-label="Category">
-                        {product.category_id ? (
-                          (categoryNames.get(product.category_id) ?? '—')
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
+                        <CategoryChip category={categoriesById.get(product.category_id ?? '')} />
                       </td>
                       <td data-label="Price" className="price">
                         {formatPeso(product.price_minor)}
@@ -254,5 +251,16 @@ export function ProductsPage() {
         </>
       )}
     </section>
+  );
+}
+
+/** A category's colored icon and name, or a dash when the product has none. */
+function CategoryChip({ category }: { category: Category | undefined }) {
+  if (!category) return <span className="muted">—</span>;
+  return (
+    <span className="category-chip">
+      <CategoryTile icon={category.icon} color={category.color} size={24} />
+      {category.name}
+    </span>
   );
 }

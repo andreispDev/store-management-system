@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Checkbox, TextInput } from '../../components/FormFields';
+import { SectionTitle } from '../../components/CategoryTile';
 import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import { AppearanceSettings } from './AppearanceSettings';
@@ -135,7 +136,11 @@ export function SettingsPage() {
           onSubmit={(event) => void handleSubmit(event)}
         >
           <fieldset>
-            <legend>Store details</legend>
+            <legend>
+              <SectionTitle icon="sectionStore" color="orange">
+                Store details
+              </SectionTitle>
+            </legend>
             <TextInput {...field('name')} label="Store name" required autoComplete="organization" />
             <TextInput
               {...field('address')}
@@ -159,7 +164,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Tax</legend>
+            <legend>
+              <SectionTitle icon="sectionTax" color="amber">
+                Tax
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('taxRate')}
               label="Tax rate (%)"
@@ -176,7 +185,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Senior Citizen and PWD discount</legend>
+            <legend>
+              <SectionTitle icon="sectionDiscount" color="pink">
+                Senior Citizen and PWD discount
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('scPwdRate')}
               label="Discount (%)"
@@ -193,7 +206,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Payment options at checkout</legend>
+            <legend>
+              <SectionTitle icon="sectionPayment" color="green">
+                Payment options at checkout
+              </SectionTitle>
+            </legend>
             <p className="hint">Cash is always available.</p>
             <Checkbox
               name="gcashEnabled"
@@ -216,7 +233,11 @@ export function SettingsPage() {
           </fieldset>
 
           <fieldset>
-            <legend>Receipt and stock</legend>
+            <legend>
+              <SectionTitle icon="sectionReceipt" color="sky">
+                Receipt and stock
+              </SectionTitle>
+            </legend>
             <TextInput
               {...field('receiptFooter')}
               label="Receipt footer"

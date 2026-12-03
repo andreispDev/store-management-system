@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { Checkbox, SelectInput, TextInput } from '../../components/FormFields';
+import { SectionTitle } from '../../components/CategoryTile';
 import { Icon } from '../../components/Icon';
 import { focusFirstError, useFormErrors } from '../../components/useFormErrors';
 import {
@@ -175,7 +176,11 @@ export function ProductFormPage() {
         onSubmit={(event) => void handleSubmit(event)}
       >
         <fieldset>
-          <legend>Product</legend>
+          <legend>
+            <SectionTitle icon="sectionProduct" color="orange">
+              Product
+            </SectionTitle>
+          </legend>
           <TextInput {...field('name')} label="Product name" required maxLength={NAME_MAX_LENGTH} />
           <SelectInput
             name="categoryId"
@@ -211,7 +216,11 @@ export function ProductFormPage() {
         </fieldset>
 
         <fieldset>
-          <legend>Tingi</legend>
+          <legend>
+            <SectionTitle icon="sectionTingi" color="amber">
+              Tingi
+            </SectionTitle>
+          </legend>
           <Checkbox
             name="soldByPack"
             label="Also sold as a whole pack"
@@ -247,7 +256,11 @@ export function ProductFormPage() {
         </fieldset>
 
         <fieldset>
-          <legend>Stock and display</legend>
+          <legend>
+            <SectionTitle icon="sectionStock" color="teal">
+              Stock and display
+            </SectionTitle>
+          </legend>
           <TextInput
             {...field('reorderLevel')}
             label={`Low-stock level (${pluralizeUnit(unit)})`}

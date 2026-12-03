@@ -10,6 +10,7 @@ import {
   getProduct,
   listCategories,
   listProducts,
+  updateCategory,
   updateProduct,
 } from './productsApi';
 import type * as productsApiModule from './productsApi';
@@ -27,8 +28,22 @@ vi.mock('./productsApi', async (importOriginal) => ({
   updateCategory: vi.fn(),
 }));
 
-const drinks: Category = { id: 'c1', name: 'Drinks', sort_order: 1, is_active: true };
-const smokes: Category = { id: 'c2', name: 'Cigarettes', sort_order: 2, is_active: true };
+const drinks: Category = {
+  id: 'c1',
+  name: 'Drinks',
+  sort_order: 1,
+  is_active: true,
+  icon: 'bottle',
+  color: 'sky',
+};
+const smokes: Category = {
+  id: 'c2',
+  name: 'Cigarettes',
+  sort_order: 2,
+  is_active: true,
+  icon: 'fire',
+  color: 'slate',
+};
 
 const cola: Product = {
   id: 'p1',
@@ -226,6 +241,8 @@ describe('CategoriesPage', () => {
       name: 'Snacks',
       sort_order: 3,
       is_active: true,
+      icon: 'cookie',
+      color: 'amber',
     });
     renderAt('/products/categories');
     fireEvent.change(await screen.findByRole('textbox', { name: 'New category' }), {
@@ -233,7 +250,23 @@ describe('CategoriesPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add category' }));
     expect(await screen.findByText('Snacks added')).toBeTruthy();
-    expect(createCategory).toHaveBeenCalledWith('Snacks', 3);
+    // The icon and color are suggested from the name.
+    expect(createCategory).toHaveBeenCalledWith('Snacks', 3, { icon: 'cookie', color: 'amber' });
+  });
+
+  it('changes a category icon from its picker', async () => {
+    vi.mocked(updateCategory).mockImplementation((id, patch) =>
+      Promise.resolve({ ...drinks, ...patch, id }),
+    );
+    renderAt('/products/categories');
+    // Open the Drinks row's picker (a <details>), then pick the coffee cup there.
+    const summary = (await screen.findByLabelText('Change icon and color for Drinks')).closest(
+      'details',
+    )!;
+    summary.open = true;
+    fireEvent.click(within(summary).getByRole('radio', { name: 'Coffee and hot drinks' }));
+    expect(updateCategory).toHaveBeenCalledWith('c1', { icon: 'coffee' });
+    expect(await screen.findByText('Drinks updated')).toBeTruthy();
   });
 
   it('checks names', () => {

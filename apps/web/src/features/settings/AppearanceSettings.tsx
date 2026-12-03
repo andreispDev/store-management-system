@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { Icon } from '../../components/Icon';
+import { SectionTitle } from '../../components/CategoryTile';
 import { setSchemePreference, useColorScheme, type SchemePreference } from '../../lib/colorScheme';
 
 const OPTIONS: {
@@ -24,7 +25,11 @@ export function AppearanceSettings() {
   return (
     <div className="settings-form appearance">
       <fieldset>
-        <legend>Appearance</legend>
+        <legend>
+          <SectionTitle icon="sectionAppearance" color="violet">
+            Appearance
+          </SectionTitle>
+        </legend>
         <p className="hint">Applies right away and is remembered on this device.</p>
         <div className="segmented" role="radiogroup" aria-label="Theme">
           {OPTIONS.map((option) => (
